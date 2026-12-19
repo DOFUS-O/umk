@@ -1,0 +1,14 @@
+
+{% extends 'base.html' %}
+{% block title %}РПД — {{ disc.title }}{% endblock %}
+{% block content %}
+<h1>РПД: {{ disc.title }}</h1>
+<p class="muted">Версия УМК: {{ version.academic_year }}, семестр {{ version.semester }}. Сумма частей часов должна равняться общему объёму (NORM-5).</p>
+<div class="card">
+  <form method="post" enctype="multipart/form-data">{% csrf_token %}
+    {% include 'partials/form.html' with form=form %}
+    <button class="btn" type="submit">Сохранить РПД</button>
+    <a class="btn secondary" href="{% url 't_disc' pk=disc.pk %}">Отмена</a>
+  </form>
+</div>
+{% endblock %}

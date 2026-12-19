@@ -1,0 +1,76 @@
+
+{% extends 'teacher/discipline_base.html' %}
+{% block tab_content %}
+<div class="card">
+  <div class="spread">
+    <h2 style="margin:0;">Версии УМК</h2>
+    <form method="post" action="{% url 't_version_new' pk=disc.pk %}" class="inline">{% csrf_token %}
+      <button class="btn small secondary" type="submit">+ Новая версия (черновик)</button>
+    </form>
+  </div>
+  <div class="table-wrap"><table>
+    <tr><th>Учебный год</th><th>Семестр</th><th>Статус</th><th>Пороги 5/4/3, %</th><th></th></tr>
+    {% for v in versions %}
+      <tr>
+        <td>{{ v.academic_year }}</td><td>{{ v.semester }}</td>
+        <td>{% if v.status == 'published' %}<span class="badge ok">опубликована</span>
+            {% elif v.status == 'draft' %}<span class="badge warn">черновик</span>
+            {% else %}<span class="badge gray">архив</span>{% endif %}</td>
+        <td>{{ v.t5 }} / {{ v.t4 }} / {{ v.t3 }}</td>
+        <td class="row">
+          <a class="btn small secondary" href="{% url 't_version_edit' vid=v.pk %}">Параметры</a>
+          {% if v.status == 'draft' %}
+            <form method="post" action="{% url 't_version_publish' vid=v.pk %}" class="inline"
+                  data-confirm="Опубликовать версию? Текущая опубликованная версия уйдёт в архив.">{% csrf_token %}
+              <button class="btn small" type="submit">Опубликовать</button>
+            </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+  </table></div>
+  <p class="muted">Студенты видят только опубликованную версию. Рабочая версия для редактирования: {{ version|default:'—' }}</p>
+</div>
+
+{% if version %}
+<div class="card">
+  <div class="spread">
+    <h2 style="margin:0;">Рабочая программа дисциплины (РПД)</h2>
+    <a class="btn small" href="{% url 't_rpd' pk=disc.pk %}">Редактировать РПД и часы</a>
+  </div>
+  {% if hours_warning %}<div class="msg warning">{{ hours_warning }}</div>{% endif %}
+  {% if rpd %}
+    <p>
+      {% if rpd.file %}
+        📄 <a href="{% url 'f_rpd' version_id=version.pk %}" target="_blank">Файл РПД</a>
+        <span class="muted">(обновлён {{ rpd.file_updated|date:'d.m.Y H:i'|default:'—' }})</span>
+      {% else %}<span class="muted">Файл РПД не загружен (DOCX/PDF).</span>{% endif %}
+    </p>
+    <p class="muted">{{ rpd.get_program_type_display }} · форма контроля: {{ rpd.get_control_form_display }}{% if rpd.zet %} · {{ rpd.zet }} ЗЕТ{% endif %}</p>
+    <div class="table-wrap"><table class="hours-table">
+      <tr><th>Всего, ч</th><th>Лекции (теория)</th><th>Практические</th><th>Лабораторные</th><th>СРС</th><th>Контроль</th></tr>
+      <tr><td><b>{{ rpd.total_hours }}</b></td><td>{{ rpd.h_lecture }}</td><td>{{ rpd.h_practice }}</td><td>{{ rpd.h_lab }}</td><td>{{ rpd.h_srs }}</td><td>{{ rpd.h_control }}</td></tr>
+    </table></div>
+    {% if rpd.annotation %}<p>{{ rpd.annotation|truncatechars:220 }}</p>{% endif %}
+  {% else %}
+    <p class="muted">РПД ещё не заполнена.</p>
+  {% endif %}
+  <h3>Нормативные часы (NORM)</h3>
+  <div class="row">
+    <form method="post" action="{% url 't_norm_apply' pk=disc.pk %}" class="row">{% csrf_token %}
+      <select name="norm_id" style="max-width:340px;">
+        {% for n in norms %}<option value="{{ n.pk }}">{{ n.name }} — {{ n.total_hours }} ч ({{ n.get_program_type_display }})</option>{% endfor %}
+      </select>
+      <button class="btn small secondary" type="submit">Применить норму из справочника</button>
+    </form>
+    <a class="btn small secondary" href="{% url 't_calc' pk=disc.pk %}">Калькулятор часов</a>
+    <a class="btn small secondary" href="{% url 't_norms' %}">Справочник норм</a>
+  </div>
+  <h3>Компетенции версии</h3>
+  <p>
+    {% for c in version.competencies.all %}<span class="badge">{{ c.code }}</span> {% empty %}<span class="muted">не выбраны</span>{% endfor %}
+    <a class="btn small secondary" href="{% url 't_comp_new' %}?next={% url 't_disc' pk=disc.pk %}">+ Компетенция в справочник</a>
+  </p>
+</div>
+{% endif %}
+{% endblock %}

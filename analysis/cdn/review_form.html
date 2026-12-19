@@ -1,0 +1,26 @@
+
+{% extends 'base.html' %}
+{% block title %}Проверка работы — УМК{% endblock %}
+{% block content %}
+<h1>Проверка работы</h1>
+<p class="muted">{{ attempt.student.display_name }} · {{ attempt.assessment.title }} · {{ attempt.assessment.version.discipline.title }}</p>
+<form method="post">{% csrf_token %}
+  {% for aa in manual %}
+    <div class="card">
+      <div class="qtext">{{ aa.question.text }}</div>
+      <p class="muted">Максимум балла: {{ aa.question.points }} · ключевые слова/эталон: {{ aa.question.data.reference|default:'—' }}</p>
+      <div class="qblock"><b>Ответ студента:</b><p style="white-space:pre-wrap;">{{ aa.answer|default:'(пусто)' }}</p></div>
+      <p>
+        <label>Балл (0…{{ aa.question.points }})</label>
+        <input type="text" name="score_{{ aa.id }}" value="{{ aa.manual_score|default_if_none:'' }}" style="max-width:120px;">
+      </p>
+      <p>
+        <label>Комментарий студенту</label>
+        <textarea name="comment_{{ aa.id }}" rows="2">{{ aa.comment }}</textarea>
+      </p>
+    </div>
+  {% endfor %}
+  <button class="btn" type="submit">Сохранить проверку и выставить итог</button>
+  <a class="btn secondary" href="{% url 't_review' %}">Отмена</a>
+</form>
+{% endblock %}

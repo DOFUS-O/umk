@@ -1,0 +1,13 @@
+
+{% extends 'base.html' %}
+{% block title %}Регистрация — УМК{% endblock %}
+{% block content %}
+<div class="card" style="max-width:480px;margin:40px auto;">
+  <h1>Регистрация студента</h1>
+  <form method="post">{% csrf_token %}
+    {% include 'partials/form.html' with form=form %}
+    <button class="btn" type="submit">Зарегистрироваться</button>
+  </form>
+  <p class="muted" style="margin-top:14px;">Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a></p>
+</div>
+{% endblock %}

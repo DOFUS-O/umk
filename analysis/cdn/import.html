@@ -1,0 +1,32 @@
+
+{% extends 'base.html' %}
+{% block title %}Импорт вопросов — {{ disc.title }}{% endblock %}
+{% block content %}
+<h1>Импорт вопросов из XLSX/CSV</h1>
+<p class="muted"><a href="{% url 't_bank' vid=v.pk %}">← Банк вопросов</a> · <a href="{% url 't_import_template' vid=v.pk %}">Скачать шаблон с инструкцией</a></p>
+<div class="card">
+  <form method="post" enctype="multipart/form-data">{% csrf_token %}
+    {% include 'partials/form.html' with form=form %}
+    <button class="btn" type="submit" name="upload" value="1">Загрузить и проверить</button>
+  </form>
+</div>
+{% if preview %}
+<div class="card">
+  <h2>Предпросмотр (IMP-3)</h2>
+  <div class="table-wrap"><table>
+    <tr><th>Строка</th><th>Тип</th><th>Текст</th><th>Статус</th></tr>
+    {% for p in preview %}
+      <tr>
+        <td>{{ p.num }}</td><td>{{ p.raw.0 }}</td><td>{{ p.raw.1|truncatechars:80 }}</td>
+        <td>{% if p.errors %}<span class="badge err">ошибки</span><br><span class="errorlist">{{ p.errors|join:'; ' }}</span>
+            {% else %}<span class="badge ok">ок</span>{% endif %}</td>
+      </tr>
+    {% endfor %}
+  </table></div>
+  <form method="post" style="margin-top:12px;">{% csrf_token %}
+    <button class="btn" type="submit" name="confirm" value="1">Импортировать корректные строки</button>
+    <a class="btn secondary" href="{% url 't_import' vid=v.pk %}">Отмена</a>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,39 @@
+# Виртуальное окружение
+.venv/
+venv/
+env/
+Include/
+Lib/
+Scripts/
+pyvenv.cfg
+
+# База данных
+db.sqlite3
+
+# Кэш Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+
+# Папки с пользовательскими файлами
+media/
+uploads/
+
+# Настройки IDE
+.idea/
+.vscode/
+*.swp
+
+# Переменные окружения
+.env
+*.env
+
+# Логи
+*.log
+
+# Системные файлы
+.DS_Store
+Thumbs.db
+desktop.ini
+

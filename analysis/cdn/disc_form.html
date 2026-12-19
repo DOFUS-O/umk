@@ -1,0 +1,13 @@
+
+{% extends 'base.html' %}
+{% block title %}{{ title }} — УМК{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<div class="card">
+  <form method="post">{% csrf_token %}
+    {% include 'partials/form.html' with form=form %}
+    <button class="btn" type="submit">Сохранить</button>
+    <a class="btn secondary" href="{% if disc %}{% url 't_disc' pk=disc.pk %}{% else %}{% url 't_dashboard' %}{% endif %}">Отмена</a>
+  </form>
+</div>
+{% endblock %}

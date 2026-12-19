@@ -1,0 +1,28 @@
+
+{% extends 'base.html' %}
+{% block title %}Мои дисциплины — УМК{% endblock %}
+{% block content %}
+<h1>Мои дисциплины</h1>
+<div class="card">
+  <h3 style="margin-top:0;">Присоединиться по коду приглашения</h3>
+  <form method="post" action="{% url 's_join' %}" class="row">{% csrf_token %}
+    <input type="text" name="code" placeholder="Код дисциплины" style="max-width:220px;text-transform:uppercase;" required>
+    <button class="btn" type="submit">Присоединиться</button>
+  </form>
+  <p class="muted">Код выдаёт преподаватель дисциплины.</p>
+</div>
+<div class="grid cols-2">
+  {% for e in enrollments %}
+    <div class="card disc-card">
+      <h3><a href="{% url 's_disc' pk=e.discipline.pk %}">{{ e.discipline.title }}</a></h3>
+      <p class="muted">{{ e.discipline.department|default:'' }} · присоединились {{ e.joined_at|date:'d.m.Y' }}</p>
+      {% if e.discipline.published_version %}<span class="badge ok">УМК доступен</span>
+      {% else %}<span class="badge warn">УМК ещё не опубликован</span>{% endif %}
+      <p style="margin-top:10px;"><a class="btn small secondary" href="{% url 's_disc' pk=e.discipline.pk %}">Открыть</a>
+      <a class="btn small secondary" href="{% url 's_progress' pk=e.discipline.pk %}">Мой прогресс</a></p>
+    </div>
+  {% empty %}
+    <div class="card"><p>Вы пока не зачислены ни на одну дисциплину. Введите код приглашения выше.</p></div>
+  {% endfor %}
+</div>
+{% endblock %}

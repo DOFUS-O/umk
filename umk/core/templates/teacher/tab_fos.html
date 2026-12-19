@@ -1,0 +1,45 @@
+
+{% extends 'teacher/discipline_base.html' %}
+{% block tab_content %}
+<div class="spread">
+  <h2 style="margin:0;">Фонд оценочных средств (ФОС)</h2>
+  <div class="row">
+    <a class="btn small secondary" href="{% url 't_fos_export' pk=disc.pk fmt='docx' %}">Экспорт DOCX</a>
+    <a class="btn small secondary" href="{% url 't_fos_export' pk=disc.pk fmt='pdf' %}">Экспорт PDF</a>
+    <a class="btn" href="{% url 't_fos_item_new' pk=disc.pk %}">+ Запись ФОС</a>
+  </div>
+</div>
+<p class="muted">ФОС собирается автоматически из тестов/практик и записей банка (экзаменационные вопросы, кейсы, задачи). Экспорт: паспорт → матрица компетенций → материалы → критерии (FOS-4).</p>
+
+<div class="card">
+  <h3 style="margin-top:0;">Матрица «компетенции × оценочные средства»</h3>
+  {% if comps and cols %}
+    <div class="table-wrap"><table class="matrix">
+      <tr><th>Компетенция</th>{% for col in cols %}<th>{{ col.label|truncatechars:30 }}</th>{% endfor %}</tr>
+      {% for row in matrix %}
+        <tr><td><b>{{ row.comp.code }}</b></td>{% for hit in row.cells %}<td>{% if hit %}✓{% else %}—{% endif %}</td>{% endfor %}</tr>
+      {% endfor %}
+    </table></div>
+  {% else %}<p class="muted">Матрица пуста: выберите компетенции в РПД и привяжите их к вопросам/записям ФОС.</p>{% endif %}
+</div>
+
+<div class="card">
+  <h3 style="margin-top:0;">Банк ФОС: экзаменационные вопросы, кейсы, задачи</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Вид</th><th>Текст</th><th>Компетенции</th><th></th></tr>
+    {% for it in items %}
+      <tr>
+        <td>{{ it.get_kind_display }}</td>
+        <td>{{ it.text|truncatechars:100 }}</td>
+        <td>{% for c in it.competencies.all %}<span class="badge">{{ c.code }}</span> {% endfor %}</td>
+        <td class="row">
+          <a class="btn small secondary" href="{% url 't_fos_item_edit' pk=disc.pk iid=it.pk %}">Изм.</a>
+          <form method="post" action="{% url 't_fos_item_delete' pk=disc.pk iid=it.pk %}" class="inline" data-confirm="Удалить запись ФОС?">{% csrf_token %}
+            <button class="btn small danger" type="submit">×</button>
+          </form>
+        </td>
+      </tr>
+    {% empty %}<tr><td colspan="4" class="muted">Записей нет.</td></tr>{% endfor %}
+  </table></div>
+</div>
+{% endblock %}

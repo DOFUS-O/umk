@@ -1,0 +1,28 @@
+
+{% extends 'base.html' %}
+{% block title %}Справочник норм — УМК{% endblock %}
+{% block content %}
+<div class="spread">
+  <h1>Справочник норм трудоёмкости</h1>
+  <a class="btn" href="{% url 't_norm_new' %}">+ Запись справочника</a>
+</div>
+<p class="muted">Типовые дисциплины с общепринятыми нормами часов (ДПО, приказ Минобрнауки № 266 от 24.03.2025: ПК ≥ 16 ч, ПП ≥ 250 ч). Предзаданные записи можно редактировать и удалять, собственные — добавлять (NORM-2).</p>
+<div class="table-wrap"><table>
+  <tr><th>Дисциплина</th><th>Область</th><th>Вид программы</th><th>Всего, ч</th><th>Лек</th><th>Пр</th><th>Лаб</th><th>СРС</th><th>Контр</th><th>Основание</th><th></th></tr>
+  {% for n in entries %}
+    <tr>
+      <td>{{ n.name }} {% if n.is_preset %}<span class="badge gray">типовая</span>{% endif %}</td>
+      <td>{{ n.area|default:'—' }}</td><td>{{ n.get_program_type_display }}</td>
+      <td><b>{{ n.total_hours }}</b></td>
+      <td>{{ n.h_lecture }}</td><td>{{ n.h_practice }}</td><td>{{ n.h_lab }}</td><td>{{ n.h_srs }}</td><td>{{ n.h_control }}</td>
+      <td class="muted">{{ n.basis|default:'—'|truncatechars:60 }}</td>
+      <td class="row">
+        <a class="btn small secondary" href="{% url 't_norm_edit' pk=n.pk %}">Изм.</a>
+        <form method="post" action="{% url 't_norm_delete' pk=n.pk %}" class="inline" data-confirm="Удалить запись справочника?">{% csrf_token %}
+          <button class="btn small danger" type="submit">×</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+</table></div>
+{% endblock %}

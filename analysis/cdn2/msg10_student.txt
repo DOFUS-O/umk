@@ -1,0 +1,218 @@
+# -*- coding: utf-8 -*-
+"""Кабинет студента: дисциплины по коду, прохождение тестов/практик, результаты."""
+import json
+
+from django.contrib import messages
+from django.http import JsonResponse, Http404
+from django.shortcuts import get_object_or_404, render, redirect
+from django.views.decorators.http import require_POST
+
+from ..decorators import student_required
+from ..models import Discipline, Enrollment, Assessment, Attempt, Question, QT_LABELS
+from ..services import grading
+from ..services.exports import correct_text
+
+
+def _enrolled_disc(request, pk):
+    disc = get_object_or_404(Discipline, pk=pk, is_archived=False)
+    if not Enrollment.objects.filter(student=request.user, discipline=disc).exists():
+        raise Http404('Вы не зачислены на эту дисциплину')
+    return disc
+
+
+def answer_text(q, answer):
+    if answer is None or answer == '' or answer == [] or answer == {}:
+        return '—'
+    d = q.data or {}
+    if q.qtype in ('single', 'multiple'):
+        opts = {o['id']: o['text'] for o in d.get('options') or []}
+        ids = answer if isinstance(answer, list) else [answer]
+        return ', '.join(str(opts.get(i, i)) for i in ids)
+    if q.qtype == 'tf':
+        return 'верно' if answer else 'неверно'
+    if q.qtype == 'matching':
+        return '; '.join(f'{k} → {v}' for k, v in dict(answer).items())
+    if q.qtype == 'ordering':
+        return ' → '.join(map(str, answer))
+    return str(answer)
+
+
+@student_required
+def home(request):
+    enrollments = (Enrollment.objects.filter(student=request.user)
+                   .select_related('discipline').order_by('-joined_at'))
+    return render(request, 'student/home.html', {'enrollments': enrollments})
+
+
+@student_required
+@require_POST
+def join(request):
+    code = (request.POST.get('code') or '').strip().upper()
+    disc = Discipline.objects.filter(invite_code=code, is_archived=False).first()
+    if not disc:
+        messages.error(request, 'Дисциплина с таким кодом не найдена. Проверьте код у преподавателя.')
+    else:
+        _, created = Enrollment.objects.get_or_create(student=request.user, discipline=disc)
+        messages.success(request, f'Вы присоединились к дисциплине «{disc.title}»' if created
+                         else 'Вы уже зачислены на эту дисциплину')
+    return redirect('s_home')
+
+
+@student_required
+def disc_view(request, pk):
+    disc = _enrolled_disc(request, pk)
+    v = disc.published_version()
+    items = []
+    if v:
+        for a in v.assessments.filter(is_open=True):
+            atts = Attempt.objects.filter(student=request.user, assessment=a)
+            best = grading.best_attempt(request.user, a)
+            used = atts.count()
+            left = None if a.attempts_limit == 0 else max(0, a.attempts_limit - used)
+            in_progress = atts.filter(status=Attempt.IN_PROGRESS).first()
+            items.append({'a': a, 'best': best, 'used': used, 'left': left,
+                          'in_progress': in_progress,
+                          'pending': atts.filter(status=Attempt.PENDING).exists()})
+    return render(request, 'student/disc.html',
+                  {'disc': disc, 'v': v, 'rpd': getattr(v, 'rpd', None) if v else None,
+                   'materials': v.materials.all() if v else [], 'items': items})
+
+
+@student_required
+@require_POST
+def start(request, aid):
+    a = get_object_or_404(Assessment, pk=aid, is_open=True, version__status='published')
+    disc = a.version.discipline
+    _enrolled_disc(request, disc.pk)
+    existing = Attempt.objects.filter(student=request.user, assessment=a, status=Attempt.IN_PROGRESS).first()
+    if existing:
+        if existing.is_expired():
+            grading.finalize(existing)
+            messages.info(request, 'Время прошлой попытки истекло — она завершена автоматически.')
+            return redirect('s_result', attempt_id=existing.pk)
+        return redirect('s_take', attempt_id=existing.pk)
+    used = Attempt.objects.filter(student=request.user, assessment=a).count()
+    if a.attempts_limit and used >= a.attempts_limit:
+        messages.error(request, 'Лимит попыток исчерпан (TEST-4).')
+        return redirect('s_disc', pk=disc.pk)
+    attempt = grading.start_attempt(request.user, a)
+    return redirect('s_take', attempt_id=attempt.pk)
+
+
+@student_required
+def take(request, attempt_id):
+    attempt = get_object_or_404(Attempt, pk=attempt_id, student=request.user)
+    if attempt.status != Attempt.IN_PROGRESS:
+        return redirect('s_result', attempt_id=attempt.pk)
+    if attempt.is_expired():
+        grading.finalize(attempt)
+        messages.info(request, 'Время истекло — попытка завершена автоматически (TEST-5).')
+        return redirect('s_result', attempt_id=attempt.pk)
+    qmap = {q.id: q for q in attempt.assessment.questions.all()}
+    answers = {aa.question_id: aa.answer for aa in attempt.answers.all()}
+    items = []
+    for entry in attempt.paper:
+        q = qmap.get(entry['qid'])
+        if not q:
+            continue
+        saved = answers.get(q.id)
+        opts = rows = positions = None
+        if q.qtype in ('single', 'multiple'):
+            omap = {o['id']: o['text'] for o in q.data.get('options') or []}
+            opts = [{'id': i, 'text': omap.get(i, '')} for i in (entry['opts'] or list(omap))]
+        elif q.qtype == 'matching':
+            opts = entry['opts'] or [p['right'] for p in q.data.get('pairs') or []]
+            smap = saved if isinstance(saved, dict) else {}
+            rows = [{'left': p['left'], 'selected': smap.get(p['left'], '')}
+                    for p in q.data.get('pairs') or []]
+        elif q.qtype == 'ordering':
+            items_list = q.data.get('items') or []
+            positions = list(range(1, len(items_list) + 1))
+            slist = saved if isinstance(saved, list) else []
+            rows = [{'item': it, 'pos': (slist.index(it) + 1) if it in slist else ''}
+                    for it in items_list]
+        items.append({'q': q, 'opts': opts, 'rows': rows, 'positions': positions,
+                      'saved': saved, 'label': QT_LABELS[q.qtype],
+                      'saved_list': saved if isinstance(saved, list) else []})
+    return render(request, 'student/take.html',
+                  {'attempt': attempt, 'a': attempt.assessment,
+                   'disc': attempt.assessment.version.discipline,
+                   'items': items, 'seconds_left': attempt.seconds_left()})
+
+
+@student_required
+@require_POST
+def save(request, attempt_id):
+    attempt = get_object_or_404(Attempt, pk=attempt_id, student=request.user)
+    if attempt.status != Attempt.IN_PROGRESS:
+        return JsonResponse({'ok': False, 'finished': True})
+    try:
+        payload = json.loads(request.body.decode('utf-8'))
+        qid = int(payload.get('qid'))
+    except (ValueError, TypeError, json.JSONDecodeError):
+        return JsonResponse({'ok': False, 'error': 'bad request'}, status=400)
+    if qid not in [e['qid'] for e in attempt.paper]:
+        return JsonResponse({'ok': False, 'error': 'unknown question'}, status=400)
+    q = Question.objects.get(pk=qid)
+    grading.save_answer(attempt, q, payload.get('answer'))
+    if attempt.is_expired():
+        grading.finalize(attempt)
+        return JsonResponse({'ok': True, 'finished': True})
+    return JsonResponse({'ok': True, 'finished': False, 'seconds_left': attempt.seconds_left()})
+
+
+@student_required
+@require_POST
+def submit(request, attempt_id):
+    attempt = get_object_or_404(Attempt, pk=attempt_id, student=request.user)
+    if attempt.status == Attempt.IN_PROGRESS:
+        grading.finalize(attempt)
+        if attempt.status == Attempt.PENDING:
+            messages.info(request, 'Работа отправлена. Развёрнутые ответы проверит преподаватель (TEST-6).')
+        else:
+            messages.success(request, 'Попытка завершена, результат рассчитан.')
+    return redirect('s_result', attempt_id=attempt.pk)
+
+
+@student_required
+def result(request, attempt_id):
+    attempt = get_object_or_404(Attempt, pk=attempt_id, student=request.user)
+    if attempt.status == Attempt.IN_PROGRESS:
+        if attempt.is_expired():
+            grading.finalize(attempt)
+        else:
+            return redirect('s_take', attempt_id=attempt.pk)
+    a = attempt.assessment
+    used = Attempt.objects.filter(student=request.user, assessment=a).count()
+    left = None if a.attempts_limit == 0 else max(0, a.attempts_limit - used)
+    review = None
+    if attempt.status == Attempt.FINISHED and a.show_answers:
+        qmap = {q.id: q for q in a.questions.all()}
+        amap = {aa.question_id: aa for aa in attempt.answers.all()}
+        review = []
+        for entry in attempt.paper:
+            q = qmap.get(entry['qid'])
+            if not q:
+                continue
+            aa = amap.get(q.id)
+            review.append({'q': q, 'label': QT_LABELS[q.qtype],
+                           'given': answer_text(q, aa.answer if aa else None),
+                           'correct': correct_text(q),
+                           'score': aa.final_score() if aa else 0,
+                           'comment': aa.comment if aa else '',
+                           'explanation': q.explanation})
+    return render(request, 'student/result.html',
+                  {'attempt': attempt, 'a': a, 'disc': a.version.discipline,
+                   'review': review, 'left': left})
+
+
+@student_required
+def progress(request, pk):
+    disc = _enrolled_disc(request, pk)
+    v = disc.published_version()
+    rows = []
+    if v:
+        for a in v.assessments.all():
+            atts = Attempt.objects.filter(student=request.user, assessment=a).order_by('started_at')
+            rows.append({'a': a, 'attempts': atts, 'best': grading.best_attempt(request.user, a)})
+    return render(request, 'student/progress.html', {'disc': disc, 'rows': rows})

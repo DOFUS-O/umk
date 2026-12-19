@@ -1,0 +1,24 @@
+
+{% extends 'base.html' %}
+{% block title %}Калькулятор трудоёмкости — {{ disc.title }}{% endblock %}
+{% block content %}
+<h1>Калькулятор трудоёмкости</h1>
+<p class="muted">{{ disc.title }} · быстрый выбор объёма: {% for h in quick %}{{ h }} ч{% if not forloop.last %} · {% endif %}{% endfor %} (общепринятые нормы ДПО). Пропорции настраиваются; остаток округления относится на практические (NORM-4).</p>
+<div class="card">
+  <form method="post">{% csrf_token %}
+    {% include 'partials/form.html' with form=form %}
+    <button class="btn secondary" type="submit" name="preview" value="1">Рассчитать</button>
+    <button class="btn" type="submit" name="apply" value="1">Рассчитать и записать в РПД</button>
+    <a class="btn secondary" href="{% url 't_disc' pk=disc.pk %}">Отмена</a>
+  </form>
+</div>
+{% if preview %}
+<div class="card">
+  <h2>Результат распределения</h2>
+  <table class="hours-table">
+    <tr><th>Лекции</th><th>Практические</th><th>Лабораторные</th><th>СРС</th><th>Контроль</th></tr>
+    <tr><td>{{ preview.lecture }}</td><td>{{ preview.practice }}</td><td>{{ preview.lab }}</td><td>{{ preview.srs }}</td><td>{{ preview.control }}</td></tr>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

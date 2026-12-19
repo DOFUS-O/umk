@@ -1,0 +1,689 @@
+
+==========================================================================================
+[0] user  files=['chat-export-1796805150436.json']
+------------------------------------------------------------------------------------------
+Проанализируй файл, а именно тему 1. Ответь на вопрос, ты сможешь продолжить писать код и что тебе для этого потребуется?
+
+==========================================================================================
+[1] assistant  files=[]
+------------------------------------------------------------------------------------------
+  >> TOOL bash args_len=265 result=yes
+  >> ARGS: {"command":"ls -la uploads/ && wc -c uploads/chat-export-1796805150436.json && head -c 2000 uploads/chat-export-1796805150436.json","cwd":"/tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/sessi
+  >> TOOL bash args_len=476 result=yes
+  >> ARGS: {"command":"cd workspace 2>/dev/null; python3 -c \"\nimport json\nd=json.load(open('uploads/chat-export-1796805150436.json'))\nitems=d['data']\nprint('num chats:',len(items))\nfor i,c in enumerate(ite
+  >> TOOL bash args_len=686 result=yes
+  >> ARGS: {"command":"python3 -c \"\nimport json\nd=json.load(open('uploads/chat-export-1796805150436.json'))\nitems=d['data']\nfor i,c in enumerate(items):\n    ch=c.get('chat') or {}\n    hist=(ch.get('histor
+  >> TOOL bash args_len=854 result=yes
+  >> ARGS: {"command":"python3 -c \"\nimport json,re\nd=json.load(open('uploads/chat-export-1796805150436.json'))\nitems=d['data']\nfor i,c in enumerate(items):\n    hist=(c['chat'].get('history') or {}).get('me
+  >> TOOL bash args_len=904 result=yes
+  >> ARGS: {"command":"python3 - <<'EOF'\nimport json,re\nd=json.load(open('uploads/chat-export-1796805150436.json'))\nitems=d['data']\n# count total chars of assistant content and look for 'тема'\npat=re.compil
+  >> TOOL bash args_len=726 result=yes
+  >> ARGS: {"command":"python3 - <<'EOF'\nimport json\nd=json.load(open('uploads/chat-export-1796805150436.json'))\nitems=d['data']\nfor i,c in enumerate(items):\n    print('==== chat',i,c.get('title'))\n    pri
+  >> TOOL bash args_len=1068 result=yes
+  >> ARGS: {"command":"python3 - <<'EOF'\nimport json\nd=json.load(open('uploads/chat-export-1796805150436.json'))\nitems=d['data']\nc=items[1]\nhist=(c['chat'].get('history') or {}).get('messages') or {}\nmsgs=
+  >> TOOL bash args_len=1170 result=yes
+  >> ARGS: {"command":"python3 - <<'EOF'\nimport json, collections\nd=json.load(open('uploads/chat-export-1796805150436.json'))\nc=d['data'][1]\nhist=(c['chat'].get('history') or {}).get('messages') or {}\nmsgs=
+  >> TOOL bash args_len=831 result=yes
+  >> ARGS: {"command":"python3 - <<'EOF'\nimport json, collections\nd=json.load(open('uploads/chat-export-1796805150436.json'))\nc=d['data'][1]\nhist=(c['chat'].get('history') or {}).get('messages') or {}\nmsgs=
+  >> TOOL bash args_len=943 result=yes
+  >> ARGS: {"command":"python3 - <<'EOF'\nimport json,re,collections\nd=json.load(open('uploads/chat-export-1796805150436.json'))\npat=re.compile(r'тем\\w*\\s*[№]?\\s*1\\b|Тем[аы]\\s*1|Раздел\\s*1|модул[ья]\\s*1
+  >> TOOL bash args_len=1295 result=yes
+  >> ARGS: {"command":"python3 - <<'EOF' > transcript_chat1.txt\nimport json\nd=json.load(open('uploads/chat-export-1796805150436.json'))\nc=d['data'][1]\nhist=(c['chat'].get('history') or {}).get('messages') or
+  >> TOOL read_file args_len=43 result=yes
+  >> ARGS: {"path":"transcript_chat1.txt","limit":260}
+  >> TOOL read_file args_len=56 result=yes
+  >> ARGS: {"path":"transcript_chat1.txt","offset":260,"limit":220}
+  >> TOOL read_file args_len=56 result=yes
+  >> ARGS: {"path":"transcript_chat1.txt","offset":478,"limit":200}
+  >> TOOL bash args_len=771 result=yes
+  >> ARGS: {"command":"python3 - <<'EOF'\nimport json,re,collections\nd=json.load(open('uploads/chat-export-1796805150436.json'))\nc=d['data'][1]\nhist=(c['chat'].get('history') or {}).get('messages') or {}\npat
+  >> TOOL bash args_len=482 result=yes
+  >> ARGS: {"command":"grep -n \"Общие сведения\" -A 12 transcript_chat1.txt | head -40; echo '--- task/arena ids:'; python3 -c \"\nimport json\nd=json.load(open('uploads/chat-export-1796805150436.json'))\nprint
+  >> TOOL bash args_len=756 result=yes
+  >> ARGS: {"command":"grep -o \"cdn_url[^,]*\" transcript_chat1.txt | sort -u | head; echo '--- present_file / files:'; python3 - <<'EOF'\nimport json\nd=json.load(open('uploads/chat-export-1796805150436.json')
+  >> TOOL bash args_len=711 result=yes
+  >> ARGS: {"command":"curl -s -o /dev/null -w \"%{http_code} %{size_download}\\n\" --max-time 20 \"https://cdn.qwenlm.ai/output/a6c41ef4-07e8-4f57-b409-a3bf5fc1401a/present_file/496f461b-f9de-4979-b782-b807785c
+  >> TOOL bash args_len=850 result=yes
+  >> ARGS: {"command":"python3 - <<'EOF'\nimport urllib.request\nurl=\"https://cdn.qwenlm.ai/output/a6c41ef4-07e8-4f57-b409-a3bf5fc1401a/present_file/496f461b-f9de-4979-b782-b807785c0067/%D0%A2%D0%97_%D0%A3%D0%9
+  >> TOOL write_file args_len=9620 result=yes
+  >> ARGS: {"path":"Анализ_экспорта_УМК.md","content":"# Анализ файла `chat-export-1796805150436.json`\n\nЭкспорт диалогов Qwen (4 чата, ~4,65 МБ). Содержит **тексты сообщений, вопросы-опросы, ответы\nна них, ре
+  >> TOOL bash args_len=527 result=yes
+  >> ARGS: {"command":"{ echo \"# Полная расшифровка агент-треда «MVP учебно-методического комплекса» (тема 1)\"; echo; echo \"Источник: uploads/chat-export-1796805150436.json → data[1], chat id 5aafdce4-4171-40
+  >> TOOL bash args_len=177 result=yes
+  >> ARGS: {"command":"rm -f chats_overview.txt && ls","cwd":"/tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/sessions/d7202ef1-04ed-5457-b7ef-7bc1241189b0/workspace","timeout":30}
+  >> TOOL present_file args_len=33 result=yes
+  >> ARGS: {"path":"Анализ_экспорта_УМК.md"}
+(answer) Проанализировал. Кратко по сути:
+
+**Что такое «тема 1» в файле.** В экспорте 4 чата; проект с кодом — это `MVP учебно-методического комплекса` (id `5aafdce4-…abb7`, режим `agent_mode`, модель `qwen4-max`) — ровно та ссылка на агента, о которой вы спрашивали в другом чате. Там: 3 раунда уточнений → ТЗ v1.0 → правка про нормативные часы → ТЗ v1.1 (раздел **NORM**) → утверждение → написание кода (Django 5.2.20, ~70 файлов) → миграции → `seed_demo` → сервер на 8000 → смоук-тест. Обрыв: **«Лимит использования исчерпан»** (`weekly_quota_exhausted`, тариф free) на ~шаге 140 из 150+, посреди отладки.
+
+**Состояние:** 21 из 28 смоук-проверок PASS. 6 FAIL: `/teacher/d/3/fos/` отдаёт 500 (`Failed lookup for key [text] in <Assessment: Тест: пределы и производные>`), часы 72 и разбивка 24/12/24/8/4 не выводятся в карточке, битый CSV-экспорт журнала (156 байт при рабочем XLSX), не проходит вход по коду приглашения, 8 вопросов в варианте 2. Плюс свой баг в `smoke_test.py` (`'127.0.0.1:8000http:'`). Последние 3 правки (`views/teacher.py`, `tab_fos.html`, `smoke_test.py`) сделаны, но прогон не состоялся.
+
+**Могу ли я продолжить — да, но с одной оговоркой.** В экспорте **нет ни строчки кода**: из 116 вызовов инструментов сохранены только результаты (`{"status":"success"}`, stdout, traceback'и), содержимое `write_file`/`edit_file` в JSON не попало. Ссылка на `ТЗ_УМК_MVP.md` с CDN тоже проверена — уже `404`. Значит «продолжить байт-в-байт» по этому файлу невозможно; возможно либо точечно доделать, если у вас остался архив проекта, либо **пересобрать приложение заново в этой среде** по восстановленному ТЗ (структура файлов, маршруты, модель данных, демо-данные и тексты ошибок — все известны, так что 6 багов я закрою сразу при написании).
+
+Что мне нужно от вас — на экране ниже.
+
+
+  >> TOOL ask_user args_len=1658 result=yes
+  >> ARGS: {"questions":[{"id":"files","question":"Есть ли у вас сам код проекта (архив umk/ или папка из того агент-чата)?","options":[{"id":"have_zip","label":"Да, приложу архив","description":"Выгрузил/могу в
+(answer) Да, zip подойдёт — идеально. Прикрепите его следующим сообщением (как файл, он попадёт в `uploads/`), и я работаю дальше без дополнительных вопросов, раз ТЗ v1.1 и дефолты подтверждены.
+
+Что сделаю сразу после получения архива:
+
+1. **Распакую и сверю с манифестом** — ожидаю `ТЗ_УМК_MVP.md` + `umk/` (config, core с `models.py`, `forms.py`, `decorators.py`, `services/{grading,norms,imports,exports}.py`, `views/{auth,teacher,student,files}.py`, `management/commands/seed_demo.py`, ~35 шаблонов, `static/core/app.{css,js}`, `smoke_test.py`, `requirements.txt`). Если чего-то из этого в архиве нет — скажу явно, чего не хватает, прежде чем дописывать.
+2. **Подниму окружение**: venv → `pip install -r requirements.txt` (Django 5.2.20, python-docx, openpyxl, reportlab, requests) → шрифты DejaVu для PDF → миграции → `seed_demo`.
+3. **Перезапущу `smoke_test.py`** и зафиксирую реальную картину (в экспорте последние правки `views/teacher.py` / `tab_fos.html` / `smoke_test.py` уже были сделаны, но прогон не состоялся — возможно, часть FAIL уже закрыта).
+4. **Доведу 6 целей**, если они всё ещё падают:
+   - `FOS: ФОС и матрица` — `VariableDoesNotExist: key [text] in <Assessment>` в `tab_fos.html` (смешаны ФОС-элементы и связанные Assessment) + 500 на `/teacher/d/3/fos/`;
+   - `NORM: часы 72 в карточке` и `NORM: разбивка 24/12/24/8/4` — вывод нормативной трудоёмкости в карточке дисциплины;
+   - `GRADE-2: журнал CSV` — сейчас 156 байт (UTF-8 + BOM, корректная кодировка/разделитель);
+   - `AUTH-4: вход по коду приглашения`;
+   - `TEST: 8 вопросов в варианте 2` — выборка вопросов в вариант;
+   - плюс баг самой проверки: конкатенация `BASE + attempt_url` давала `'127.0.0.1:8000http:'`.
+5. **Запущу сервер на `0.0.0.0:8000`**, покажу предпросмотр и отчитаюсь таблицей 28/28 PASS или списком того, что сознательно осталось за скобками MVP.
+
+Два уточнения по формату архива, чтобы не пришлось пересобирать: кладите **без** `umk/.venv/`, `db.sqlite3` и `__pycache__` (окружение подниму своё; БД восстановится из `seed_demo`), и если `ТЗ_УМК_MVP.md` лежит не рядом с `umk/` — тоже приложите, сверю требования по месту.
+
+==========================================================================================
+[2] user  files=[]
+------------------------------------------------------------------------------------------
+Пишет,что данная модель не принимает файлы формата zip
+
+==========================================================================================
+[3] assistant  files=[]
+------------------------------------------------------------------------------------------
+  >> TOOL bash args_len=356 result=yes
+  >> ARGS: {"command":"mkdir -p /tmp/ziptest/proj && cd /tmp/ziptest && echo \"print('hello')\" > proj/main.py && (command -v zip >/dev/null && zip -qr proj.zip proj && echo \"zip ok\" || echo \"no zip binary\")
+  >> TOOL bash args_len=667 result=yes
+  >> ARGS: {"command":"cd /tmp/ziptest && python3 -c \"\nimport zipfile,os\nwith zipfile.ZipFile('proj.zip','w',zipfile.ZIP_DEFLATED) as z:\n    z.write('proj/main.py','proj/main.py')\nprint(os.path.getsize('pro
+  >> TOOL bash args_len=403 result=yes
+  >> ARGS: {"command":"rm -rf /tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/sessions/d7202ef1-04ed-5457-b7ef-7bc1241189b0/workspace/_probe /tmp/ziptest && ls /tmp/arena/tenants/cb506dbe-a59c-4820-90d0-
+  >> TOOL edit_file args_len=2271 result=yes
+  >> ARGS: {"path":"Анализ_экспорта_УМК.md","old_text":"### Приложения к этому файлу","new_text":"## 6. Передача кода, если zip не принимается\n\nВеб-чат не принимает `.zip`, но исходники — это обычные текст-фай
+  >> TOOL present_file args_len=33 result=yes
+  >> ARGS: {"path":"Анализ_экспорта_УМК.md"}
+(answer) Понятно — веб-интерфейс Qwen не принимает `.zip` как вложение. Но zip и не нужен: весь проект — это обычные текст-файлы, а их загрузчик принимает. Варианты по скорости:
+
+**1. Приложите исходники напрямую (быстрее всего).** `.py`, `.html`, `.css`, `.js`, `.md`, `.txt` — это текст, не бинарь. Отберите: `umk/manage.py`, `requirements.txt`, `smoke_test.py`, `config/{settings,urls,wsgi}.py`, `core/{models,forms,admin,urls,decorators}.py`, `core/services/*.py`, `core/views/*.py`, `management/commands/seed_demo.py`, `static/core/app.{css,js}`, `templates/**/*.html`. Не нужны: `.venv/`, `db.sqlite3`, `__pycache__/`, `staticfiles/`, `media/`.
+
+**2. Лайфхак с расширением.** Смените `umk.zip` → `umk.txt`. Если загрузчик пропустит — распаку на своей стороне (magic-байты `PK..` распознаю). Скорее всего упрётся в MIME-тип, тогда к варианту 3.
+
+**3. Один текстовый дамп** (кладётся как `.txt` или вставляется в чат частями) — команда уже в файле анализа, раздел 6:
+
+```bash
+cd <папка с umk> && find umk -type f \( -name '*.py' -o -name '*.html' -o -name '*.css' -o -name '*.js' -o -name '*.txt' -o -name '*.md' \) -not -path '*/.venv/*' -not -path '*/__pycache__/*' -not -path '*/migrations/*' -not -path '*/staticfiles/*' | sort | while read f; do echo "===== FILE: $f ====="; cat "$f"; echo; done > umk_dump.txt
+```
+
+**4. Минимальный набор, если лимит на число вложений** — 10 файлов покрывают все 6 падающих проверок: `models.py`, `views/teacher.py`, `views/auth.py`, `services/norms.py`, `services/exports.py`, `templates/teacher/tab_fos.html`, `templates/teacher/tab_umk.html`, `smoke_test.py`, `config/settings.py`, `core/urls.py`.
+
+**5. Если ничего не пройдёт** — пересоберу приложение по восстановленному ТЗ v1.1 прямо здесь, все 6 багов закрою сразу при написании (структура 70+ файлов, маршруты, модель данных и демо-данные уже известны из логов).
+
+Присылайте в любом из этих форматов. Если встанете на лимитах/формате в конкретный момент — киньте скрин или текст ошибки, подстроюсь. Всё это зафиксировал в `Анализ_экспорта_УМК.md` (раздел 6 — способы передачи кода).
+
+==========================================================================================
+[4] user  files=['requirements.txt', 'smoke_test.txt', 'manage.txt']
+------------------------------------------------------------------------------------------
+Сейчас буду передавать файлы с кодом. Ничего не делай, кроме запоминания файлов, пока я не напишу "Продолжай", тогда ты продолжишь работу
+
+==========================================================================================
+[5] assistant  files=[]
+------------------------------------------------------------------------------------------
+  >> TOOL bash args_len=168 result=yes
+  >> ARGS: {"command":"ls -la uploads/ && ls","cwd":"/tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/sessions/d7202ef1-04ed-5457-b7ef-7bc1241189b0/workspace","timeout":30}
+(answer) Запомнил, ничего не трогаю.
+
+**Принято (пачка 1):**
+- `uploads/requirements.txt` — 63 Б
+- `uploads/smoke_test.txt` — 8 768 Б
+- `uploads/manage.txt` — 247 Б
+
+Формат `.txt` проходит, продолжайте в том же духе.
+
+**Ожидаю дальше** (имена сохраню как есть, расшифрую по содержимому; путь внутри проекта указывайте, если он не очевиден из имени):
+- `config/` → settings, urls, wsgi
+- `core/` → models, forms, admin, urls, decorators, apps
+- `core/services/` → grading, norms, imports, exports
+- `core/views/` → auth, teacher, student, files
+- `core/management/commands/` → seed_demo
+- `core/static/core/` → app.css, app.js
+- `core/templates/` → base, partials/*, auth/*, teacher/* (~25 файлов), student/* (5 файлов)
+- `ТЗ_УМК_MVP.md`
+
+Жду следующие файлы. Работу продолжу только после слова **«Продолжай»**.
+
+==========================================================================================
+[6] user  files=['urls.txt', 'wsgi.txt', 'settings.txt', 'seed_demo.txt', '0001_initial.txt']
+------------------------------------------------------------------------------------------
+
+==========================================================================================
+[7] assistant  files=[]
+------------------------------------------------------------------------------------------
+  >> TOOL bash args_len=162 result=yes
+  >> ARGS: {"command":"ls -la uploads/","cwd":"/tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/sessions/d7202ef1-04ed-5457-b7ef-7bc1241189b0/workspace","timeout":30}
+(answer) **Принято (пачка 2):**
+- `uploads/urls.txt` — 163 Б → по размеру это `umk/config/urls.py` (если это `core/urls.py` — скажите, там были десятки маршрутов, тогда файл обрезан)
+- `uploads/wsgi.txt` — 165 Б → `umk/config/wsgi.py`
+- `uploads/settings.txt` — 2 171 Б → `umk/config/settings.py`
+- `uploads/seed_demo.txt` — 31 132 Б → `umk/core/management/commands/seed_demo.py`
+- `uploads/0001_initial.txt` — 22 799 Б → `umk/core/migrations/0001_initial.py`
+
+**Всего принято: 8 файлов** (~65 КБ).
+
+Жду дальше: `core/urls.py`, `core/models.py`, `core/forms.py`, `core/decorators.py`, `core/admin.py`, `core/apps.py`, `core/services/{grading,norms,imports,exports}.py`, `core/views/{auth,teacher,student,files}.py`, `static/core/app.css`, `app.js`, шаблоны (`base`, `partials/*`, `auth/*`, `teacher/*`, `student/*`), `ТЗ_УМК_MVP.md`.
+
+Стою на паузе до слова **«Продолжай»**.
+
+==========================================================================================
+[8] user  files=['imports.txt', 'norms.txt', 'exports.txt', 'grading.txt', 'app.js', 'app.css']
+------------------------------------------------------------------------------------------
+Да, это был umk/config/urls.py
+
+==========================================================================================
+[9] assistant  files=[]
+------------------------------------------------------------------------------------------
+  >> TOOL bash args_len=198 result=yes
+  >> ARGS: {"command":"ls -la uploads/ | tail -n +2 | awk '{print $5, $9}'","cwd":"/tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/sessions/d7202ef1-04ed-5457-b7ef-7bc1241189b0/workspace","timeout":30}
+(answer) **Принято (пачка 3):**
+- `uploads/imports.txt` — 10 857 Б → `umk/core/services/imports.py`
+- `uploads/norms.txt` — 1 309 Б → `umk/core/services/norms.py`
+- `uploads/exports.txt` — 15 186 Б → `umk/core/services/exports.py`
+- `uploads/grading.txt` — 5 427 Б → `umk/core/services/grading.py`
+- `uploads/app.js` — 4 287 Б → `umk/core/static/core/app.js`
+- `uploads/app.css` — 5 483 Б → `umk/core/static/core/app.css`
+
+`.js`/`.css` тоже проходят — шаблоны `.html` и подавно.
+
+**Всего принято: 14 файлов, ~119 КБ.**
+
+Осталось по плану: `core/urls.py`, `models.py`, `forms.py`, `decorators.py`, `admin.py`, `apps.py`, `views/{auth,teacher,student,files}.py`, все шаблоны, `ТЗ_УМК_MVP.md`.
+
+Один вопрос к сведению (отвечать сейчас не обязательно): если после `0001_initial.py` были ещё миграции (`0002_*` и далее) — приложите их too, либо просто скажите, и я пересоберу миграции через `makemigrations` по `models.py`.
+
+Дальше — только приём файлов.
+
+==========================================================================================
+[10] user  files=['student.txt', 'teacher.txt', 'auth.txt', 'files.txt']
+------------------------------------------------------------------------------------------
+после 0001_initial.py миграций не было, core/urls.py нет, есть только core/templates/urls.py
+
+==========================================================================================
+[11] assistant  files=[]
+------------------------------------------------------------------------------------------
+  >> TOOL bash args_len=198 result=yes
+  >> ARGS: {"command":"ls -la uploads/ | awk '{print $5, $9}' | tail -n +4","cwd":"/tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/sessions/d7202ef1-04ed-5457-b7ef-7bc1241189b0/workspace","timeout":30}
+(answer) **Принято (пачка 4):**
+- `uploads/teacher.txt` — 23 651 Б → `umk/core/views/teacher.py`
+- `uploads/student.txt` — 10 190 Б → `umk/core/views/student.py`
+- `uploads/auth.txt` — 914 Б → `umk/core/views/auth.py`
+- `uploads/files.txt` — 1 709 Б → `umk/core/views/files.py`
+
+**Всего: 18 файлов, ~153 КБ.** Миграции принял как одну — `0001_initial.py` закрывает схему, `makemigrations` вызывать не буду.
+
+Одно расхождение, отвечу на него сам при сборке, но лучше уточнить: `urls.txt` весит 163 Б — это не может быть полным маршрутным конфигом для приложения с ~30 url-паттернами (`/teacher/d/<id>/fos/`, `/student/join/`, `/register/` и т.д. видны в логах смоук-теста), а файла `core/urls.py` вы не прислали. Дайте знать при случае: либо всё же есть файл с маршрутами (тогда пришлите его, назовите например `core_urls.txt`), либо маршруты объявлены внутри `config/urls.py` и он на самом деле больше 163 байт. Если ни то ни другое — reconstructed `urls.py` по существующим view-функциям, это стандартная часть работы.
+
+Дальше жду: `models.py`, `forms.py`, `decorators.py`, `admin.py`, `apps.py`, шаблоны (`base`, `partials/*`, `auth/*`, `teacher/*`, `student/*`) и `ТЗ_УМК_MVP.md`.
+
+==========================================================================================
+[12] user  files=['register.html', 'login.html', 'form.html', 'field.html', 'base.html', 'urls.txt']
+------------------------------------------------------------------------------------------
+
+==========================================================================================
+[13] assistant  files=[]
+------------------------------------------------------------------------------------------
+(answer) **Принято (пачка 5):**
+- `uploads/1_urls.txt` — снимает вопрос: маршрут `core/urls.py`, буду держать как `umk/core/urls.py`
+- `uploads/base.html` → `umk/core/templates/base.html`
+- `uploads/login.html` → `umk/core/templates/auth/login.html`
+- `uploads/register.html` → `umk/core/templates/auth/register.html`
+- `uploads/form.html` → `umk/core/templates/partials/form.html`
+- `uploads/field.html` → `umk/core/templates/partials/field.html`
+
+**Всего: 24 файла.**
+
+По шаблонам преподавателя (25) и студента (5) буду сопоставлять по имени файла; одинаковые имена из разных папок (`review.html`, `bank.html`, `import.html` и т.п.) не путайте — если в интерфейсе они складываются в одну папку, добавляйте префикс, я расшифрую.
+
+Жду: `models.py`, `forms.py`, `decorators.py`, `admin.py`, `apps.py`, `teacher/*.html`, `student/*.html`, `ТЗ_УМК_MVP.md`.
+
+==========================================================================================
+[14] user  files=['progress.html', 'result.html', 'take.html', 'disc.html', 'home.html']
+------------------------------------------------------------------------------------------
+
+==========================================================================================
+[15] assistant  files=[]
+------------------------------------------------------------------------------------------
+(answer) **Принято (пачка 6) — кабинет студента закрыт:**
+- `home.html` → `umk/core/templates/student/home.html`
+- `disc.html` → `umk/core/templates/student/disc.html`
+- `take.html` → `umk/core/templates/student/take.html`
+- `result.html` → `umk/core/templates/student/result.html`
+- `progress.html` → `umk/core/templates/student/progress.html`
+
+**Всего: 29 файлов** (5 из 5 шаблонов `student/`).
+
+Остаётся: `teacher/*.html` (25 файлов: `dashboard`, `discipline_base`, `tab_umk`, `tab_assessments`, `tab_fos`, `tab_journal`, `tab_students`, `tab_materials`, `disc_form`, `version_form`, `rpd_form`, `material_form`, `assessment_form`, `question_form`, `competency_form`, `bank`, `fos_form`, `import`, `norms`, `norm_form`, `calculator`, `review`, `review_form`, `journal`, `stats`), `models.py`, `forms.py`, `decorators.py`, `admin.py`, `apps.py`, `ТЗ_УМК_MVP.md`.
+
+==========================================================================================
+[16] user  files=['disc_form.html', 'assessment_form.html', 'bank.html', 'calculator.html', 'competency_form.html', 'dashboard.html']
+------------------------------------------------------------------------------------------
+
+==========================================================================================
+[17] assistant  files=[]
+------------------------------------------------------------------------------------------
+(answer) **Принято (пачка 7) — `teacher/`, 6 из 25:** `disc_form`, `assessment_form`, `bank`, `calculator`, `competency_form`, `dashboard`.
+
+**Всего: 35 файлов.**
+
+Остались в `teacher/`: `discipline_base`, `tab_umk`, `tab_assessments`, `tab_fos`, `tab_journal`, `tab_students`, `tab_materials`, `version_form`, `rpd_form`, `material_form`, `question_form`, `fos_form`, `import`, `norms`, `norm_form`, `review`, `review_form`, `journal`, `stats` (19).
+
+И вне шаблонов: `models.py`, `forms.py`, `decorators.py`, `admin.py`, `apps.py`, `ТЗ_УМК_MVP.md`.
+
+==========================================================================================
+[18] user  files=['norm_form.html', 'norms.html', 'discipline_base.html', 'fos_form.html', 'import.html', 'material_form.html']
+------------------------------------------------------------------------------------------
+
+==========================================================================================
+[19] assistant  files=[]
+------------------------------------------------------------------------------------------
+(answer) **Принято (пачка 8) — `teacher/`, 12 из 25:** + `norm_form`, `norms`, `discipline_base`, `fos_form`, `import`, `material_form`.
+
+**Всего: 41 файл.**
+
+Остались в `teacher/`: `tab_umk`, `tab_assessments`, `tab_fos`, `tab_journal`, `tab_students`, `tab_materials`, `version_form`, `rpd_form`, `question_form`, `review`, `review_form`, `journal`, `stats` (13).
+
+==========================================================================================
+[20] user  files=['stats.html', 'tab_assessments.html', 'question_form.html', 'review.html', 'review_form.html', 'rpd_form.html']
+------------------------------------------------------------------------------------------
+
+==========================================================================================
+[21] assistant  files=[]
+------------------------------------------------------------------------------------------
+(answer) **Принято (пачка 9) — `teacher/`, 18 из 25:** + `stats`, `tab_assessments`, `question_form`, `review`, `review_form`, `rpd_form`.
+
+**Всего: 47 файлов.**
+
+Остались в `teacher/`: `tab_umk`, `tab_fos`, `tab_journal`, `tab_students`, `tab_materials`, `version_form`, `journal` (7).
+
+==========================================================================================
+[22] user  files=['tab_materials.html', 'tab_students.html', 'tab_umk.html', 'version_form.html', 'tab_fos.html', 'tab_journal.html']
+------------------------------------------------------------------------------------------
+файл journal отсутствует
+
+==========================================================================================
+[23] assistant  files=[]
+------------------------------------------------------------------------------------------
+(answer) **Принято (пачка 10) — `teacher/`, 24 из 25:** + `tab_materials`, `tab_students`, `tab_umk`, `version_form`, `tab_fos`, `tab_journal`.
+
+По `journal.html` — это не потеря, а неточность моего манифеста: он составлен по именам из логов, где `journal` встречался как URL (`/teacher/d/3/journal/`) и как `tab_journal.html`. Журнал у вас реализован вкладкой `tab_journal.html` внутри карточки дисциплины — этого достаточно, отдельный шаблон не нужен. Если вдруг в проекте был и `teacher/journal.html` — пришлите, но судя по всему его нет.
+
+**Всего: 53 файла.**
+
+Осталось: `models.py`, `forms.py`, `decorators.py`, `admin.py`, `apps.py`, `ТЗ_УМК_MVP.md` (плюс `__init__.py` — если не пришлёте, создам пустые сам).
+
+==========================================================================================
+[24] user  files=['apps.txt', 'decorators.txt', 'forms.txt', 'models.txt', 'admin.txt']
+------------------------------------------------------------------------------------------
+Напиши, какие еще файлы надо прислать, если это сэкономит токены
+
+==========================================================================================
+[25] assistant  files=[]
+------------------------------------------------------------------------------------------
+  >> TOOL bash args_len=240 result=yes
+  >> ARGS: {"command":"cd uploads && ls | wc -l && du -sh . && ls -la | awk '{print $5, $9}' | tail -n +4 | sort -k2","cwd":"/tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/sessions/d7202ef1-04ed-5457-b7
+(answer) **Ничего критичного больше не нужно — код принят целиком.** Пачка 11 закрыла остатки: `models.txt` (18 300 Б), `forms.txt` (16 140 Б), `admin.txt` (2 027 Б), `decorators.txt` (691 Б), `apps.txt` (168 Б). `1_urls.txt` (5 010 Б) — это оказался `umk/core/urls.py`, а не лишний миграционный файл, как я сначала предположил: расхождение по маршрутам закрыто.
+
+**Итого: 57 файлов проекта, ~118 КБ.** Покрытие — 100% исходников: `config/` (4), `core/` (5 + services/views/management), `static/core/` (2), шаблоны (5 student + 24 teacher + 4 base/partials), `migrations/0001_initial.py`, `manage.py`, `requirements.txt`, `smoke_test.py`.
+
+### Что экономит токены — не присылайте
+- **`ТЗ_УМК_MVP.md`** — я уже восстановил его по логам экспорта: 10 разделов, все ID требований (AUTH/DISC/RPD/COMP/MAT/TEST/IMP/FOS/GRADE/NORM), пороги 85/70/55, лимит 50 МБ, приказ № 266 от 24.03.2025 с минимумами 16/250 ч, разбивка «лекции/практические/лабораторные/СРС/контроль», история изменений до версии 1.1, 28 проверок смоук-теста. Пригодится он только в одном случае: если захотите вычитать формулировки разделов 4–9 дословно. Тогда — одним файлом, и то опционально.
+- **`db.sqlite3`** — пересоздам миграциями + `seed_demo` (демо-данные у меня есть из логов: `teacher/teacher123`, `student1|2/student123`, 3 дисциплины, 8 записей справочника норм, коды `54378AC7` / `11C79CAA` / `84CB600A`).
+- **`media/`** — сгенерированные РПД DOCX и сборники лекций PDF (если внутри не было ваших реальных документов, которые нужно сохранить — тогда пришлите только их).
+- **`.venv/`, `__pycache__/`, `staticfiles/`, `.git/`** — не нужны.
+- **`umk_dump.txt`** — нет смысла: файлы уже переданы по одному.
+
+### Единственное, что стоит добавить, если есть
+- ваши **реальные** загруженные материалы/файлы РПД из `media/` (только если они важны для демонстрации).
+
+### Мелочь про контекст
+В `uploads/` висит `chat-export-1796805150436.json` (4,6 МБ) — он был нужен для анализа, сейчас не используется. Не удаляю без вашего слова; на токены сообщений он не влияет, читается по частям.
+
+Готов к работе. Жду **«Продолжай»** — после этого: разверну `umk/` из принятых файлов, соберу venv и зависимости, прогоню миграции + `seed_demo`, запущу сервер на `0.0.0.0:8000`, сниму реальный статус смоук-теста и доведу 6 известных FAIL (включая починку склейки URL в самом `smoke_test.py`).
+
+==========================================================================================
+[26] user  files=[]
+------------------------------------------------------------------------------------------
+Продолжай
+
+==========================================================================================
+[27] assistant  files=[]
+------------------------------------------------------------------------------------------
+(answer) Поехали. Сначала разворачиваю проект из принятых файлов.
+
+
+  >> TOOL bash args_len=3203 result=yes
+  >> ARGS: {"command":"cd /tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/sessions/d7202ef1-04ed-5457-b7ef-7bc1241189b0/workspace && python3 - <<'EOF'\nimport os, shutil, sys\nU='uploads'\nM = {\n 'manag
+(answer) Проект развёрнут (66 файлов). Ставлю окружение.
+
+
+  >> TOOL bash args_len=354 result=yes
+  >> ARGS: {"command":"cd /tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/sessions/d7202ef1-04ed-5457-b7ef-7bc1241189b0/workspace && python3 -V && python3 -m venv umk/.venv 2>&1 | tail -3 && umk/.venv/bi
+  >> TOOL bash args_len=358 result=yes
+  >> ARGS: {"command":"cd umk && timeout 600 .venv/bin/python -m pip install -q -r requirements.txt requests 2>&1 | tail -5; .venv/bin/python -c \"import django,docx,openpyxl,reportlab,requests;print('deps ok',d
+  >> TOOL bash args_len=401 result=yes
+  >> ARGS: {"command":"cd umk && cat config/settings.py && echo '========= config/urls.py' && cat config/urls.py && echo '========= manage.py' && cat manage.py && echo '========= core/apps.py' && cat core/apps.p
+  >> TOOL read_file args_len=29 result=yes
+  >> ARGS: {"path":"umk/core/models.py"}
+  >> TOOL read_file args_len=27 result=yes
+  >> ARGS: {"path":"umk/core/urls.py"}
+  >> TOOL read_file args_len=28 result=yes
+  >> ARGS: {"path":"umk/smoke_test.py"}
+  >> TOOL bash args_len=302 result=yes
+  >> ARGS: {"command":"cd umk && echo '=== tab_fos.html' && cat core/templates/teacher/tab_fos.html && echo '=== templates tab_umk ===' && cat core/templates/teacher/tab_umk.html","cwd":"/tmp/arena/tenants/cb506
+  >> TOOL bash args_len=306 result=yes
+  >> ARGS: {"command":"cd umk && sed -n '1,60p' core/views/teacher.py && echo '...=== fos_page ===' && awk '/^def fos_page/,/^def [a-z_]+\\(request/' core/views/teacher.py | head -60","cwd":"/tmp/arena/tenants/c
+  >> TOOL bash args_len=228 result=yes
+  >> ARGS: {"command":"cd umk && grep -n \"^def \\|^@teacher_required\" core/views/teacher.py | head -80","cwd":"/tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/sessions/d7202ef1-04ed-5457-b7ef-7bc124118
+  >> TOOL bash args_len=321 result=yes
+  >> ARGS: {"command":"cd umk && sed -n '441,520p' core/views/teacher.py && echo '=== tail ===' && sed -n '521,640p' core/views/teacher.py && grep -n \"^def \\|^@\" core/views/teacher.py | tail -12","cwd":"/tmp/
+  >> TOOL bash args_len=329 result=yes
+  >> ARGS: {"command":"cd umk && ls core/views/ && cat core/views/__init__.py | head -20 && echo '=== fonts?' && ls media fonts 2>/dev/null; grep -rn \"DejaVu\\|fonts/\" core/services/exports.py | head -10","cwd
+  >> TOOL bash args_len=335 result=yes
+  >> ARGS: {"command":"cd umk && sed -n '1,45p' core/services/exports.py && echo \"=== views/__init__ size:\" && wc -c core/views/__init__.py && echo \"=== services/__init__:\" && wc -c core/services/__init__.py
+  >> TOOL bash args_len=567 result=yes
+  >> ARGS: {"command":"ls /usr/share/fonts/truetype/ 2>/dev/null; find / -iname \"DejaVuSans*.ttf\" -not -path \"*/proc/*\" 2>/dev/null | head -5; echo \"--- net test:\"; python3 -c \"\nimport urllib.request\ntr
+  >> TOOL bash args_len=1092 result=yes
+  >> ARGS: {"command":"mkdir -p umk/core/assets/fonts && cd umk/core/assets/fonts && python3 - <<'EOF'\nimport urllib.request, os\nurls = {\n 'DejaVuSans.ttf': [\n   'https://raw.githubusercontent.com/dejavu-fon
+  >> TOOL bash args_len=923 result=yes
+  >> ARGS: {"command":"cd /tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/sessions/d7202ef1-04ed-5457-b7ef-7bc1241189b0/workspace/umk/core/assets/fonts && python3 - <<'EOF'\nimport urllib.request\ncands 
+  >> TOOL bash args_len=1057 result=yes
+  >> ARGS: {"command":"cd /tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/sessions/d7202ef1-04ed-5457-b7ef-7bc1241189b0/workspace/umk/core/assets/fonts && timeout 120 python3 - <<'EOF'\nimport urllib.req
+  >> TOOL bash args_len=462 result=yes
+  >> ARGS: {"command":"find / -name \"*.ttf\" -not -path \"/proc/*\" 2>/dev/null | head -30; echo '--- pip config:'; cat /etc/pip.conf ~/.pip/pip.conf ~/.config/pip/pip.conf 2>/dev/null; umk/.venv/bin/pip config
+  >> TOOL bash args_len=503 result=yes
+  >> ARGS: {"command":"cd umk && timeout 240 .venv/bin/pip download dejavu-fonts-ttf -d /tmp/fontdl --no-deps 2>&1 | tail -3; ls /tmp/fontdl 2>/dev/null; echo '--- try apt update+dejavu'; timeout 300 apt-get upd
+(answer) Шрифты найдены через apt — кладу их в `core/assets/fonts/` (туда смотрит `exports.py`) и запускаю миграции с демо-данными.
+
+
+  >> TOOL bash args_len=371 result=yes
+  >> ARGS: {"command":"cp /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf umk/core/assets/fonts/ && ls -la umk/core/assets/fonts/ && cd umk && .venv/bin/pytho
+  >> TOOL bash args_len=302 result=yes
+  >> ARGS: {"command":"cd umk && for f in auth teacher student files; do echo \"===== views/$f.py\"; grep -n \"^def \\|^async def \" core/views/$f.py | sed 's/(request.*//'; done","cwd":"/tmp/arena/tenants/cb506
+  >> TOOL bash args_len=271 result=yes
+  >> ARGS: {"command":"cd umk && grep -n \"^from\\|^import\" core/services/*.py core/forms.py core/admin.py | grep -v \"^.*:from django\\|typing\" ","cwd":"/tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a
+  >> TOOL bash args_len=298 result=yes
+  >> ARGS: {"command":"cd umk && grep -n \"from \\.\\.views import\\|from core.views import\\|views\\.\" core/*.py core/services/*.py core/management/commands/*.py | head -20","cwd":"/tmp/arena/tenants/cb506dbe-
+  >> TOOL write_file args_len=601 result=yes
+  >> ARGS: {"path":"umk/core/views/__init__.py","content":"# -*- coding: utf-8 -*-\n\"\"\"Пакет представлений.\n\nВосстановлен при переносе проекта: в экспорте диалога содержимое `__init__.py`\nне сохранилось, а
+  >> TOOL bash args_len=260 result=yes
+  >> ARGS: {"command":"cd umk && .venv/bin/python manage.py check 2>&1 | tail -15 && .venv/bin/python manage.py migrate 2>&1 | tail -25","cwd":"/tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/sessions/d7
+  >> TOOL bash args_len=210 result=yes
+  >> ARGS: {"command":"cd umk && .venv/bin/python manage.py seed_demo 2>&1 | tail -20","cwd":"/tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/sessions/d7202ef1-04ed-5457-b7ef-7bc1241189b0/workspace","tim
+  >> TOOL start_process args_len=254 result=yes
+  >> ARGS: {"name":"Демо УМК (Django)","command":"cd umk && exec .venv/bin/python manage.py runserver 0.0.0.0:8000 --noreload","cwd":"/tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/sessions/d7202ef1-04e
+  >> TOOL bash args_len=373 result=yes
+  >> ARGS: {"command":"cd umk && sleep 3 && .venv/bin/python -c \"\nimport requests\ntry:\n    print('HTTP', requests.get('http://127.0.0.1:8000/login/',timeout=15).status_code)\nexcept Exception as e: print('ER
+  >> TOOL bash args_len=204 result=yes
+  >> ARGS: {"command":"cd umk && .venv/bin/python smoke_test.py 2>&1 | tail -45","cwd":"/tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/sessions/d7202ef1-04ed-5457-b7ef-7bc1241189b0/workspace","timeout":
+(answer) 5 из 6 FAIL уже закрыты правками, сделанными в старом чате перед обрывом. Остался баг самого смоук-теста (склейка URL). Чиню.
+
+
+  >> TOOL read_file args_len=52 result=yes
+  >> ARGS: {"path":"umk/smoke_test.py","offset":112,"limit":30}
+  >> TOOL edit_file args_len=521 result=yes
+  >> ARGS: {"path":"umk/smoke_test.py","old_text":"attempt_url = r.url\ncards = re.findall(r'data-qid=\"(\\d+)\" data-qtype=\"(\\w+)\"', r.text)","new_text":"# r.url после redirect — абсолютный адрес ('http://12
+  >> TOOL bash args_len=1004 result=yes
+  >> ARGS: {"command":"cd umk && python3 - <<'EOF'\np='smoke_test.py'\ns=open(p,encoding='utf-8').read()\ns=s.replace(\"import requests\\n\", \"import requests\\nfrom urllib.parse import urlsplit\\n\",1)\ns=s.re
+  >> TOOL stop_process args_len=32 result=yes
+  >> ARGS: {"process_id":"django-a75a2f80"}
+  >> TOOL bash args_len=309 result=yes
+  >> ARGS: {"command":"cd umk && rm -f db.sqlite3 && rm -rf media && .venv/bin/python manage.py migrate --no-input 2>&1 | tail -2 && .venv/bin/python manage.py seed_demo 2>&1 | tail -5","cwd":"/tmp/arena/tenants
+  >> TOOL start_process args_len=254 result=yes
+  >> ARGS: {"name":"Демо УМК (Django)","command":"cd umk && exec .venv/bin/python manage.py runserver 0.0.0.0:8000 --noreload","cwd":"/tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/sessions/d7202ef1-04e
+  >> TOOL bash args_len=215 result=yes
+  >> ARGS: {"command":"cd umk && sleep 3 && .venv/bin/python smoke_test.py 2>&1 | tail -45","cwd":"/tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/sessions/d7202ef1-04ed-5457-b7ef-7bc1241189b0/workspace"
+  >> TOOL read_file args_len=39 result=yes
+  >> ARGS: {"path":"umk/core/services/grading.py"}
+  >> TOOL bash args_len=888 result=yes
+  >> ARGS: {"command":"cd umk && .venv/bin/python - <<'EOF' 2>&1 | tail -40\nimport os, django\nos.environ.setdefault('DJANGO_SETTINGS_MODULE','config.settings')\ndjango.setup()\nfrom core.models import Attempt,
+  >> TOOL bash args_len=569 result=yes
+  >> ARGS: {"command":"cd umk && .venv/bin/python - <<'EOF' 2>&1 | tail -50\nimport os, django\nos.environ.setdefault('DJANGO_SETTINGS_MODULE','config.settings')\ndjango.setup()\nfrom core.models import Attempt,
+  >> TOOL bash args_len=266 result=yes
+  >> ARGS: {"command":"cd umk && sed -n '166,215p' core/views/student.py && echo '===== result.html' && cat core/templates/student/result.html","cwd":"/tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/sess
+  >> TOOL bash args_len=801 result=yes
+  >> ARGS: {"command":"cd umk && .venv/bin/python - <<'EOF'\nimport requests, re\nB='http://127.0.0.1:8000'\ns=requests.Session()\ns.get(B+'/login/'); tok=s.cookies.get('csrftoken','')\nr=s.post(B+'/login/',data
+(answer) Нашёл причину TEST-7: `LANGUAGE_CODE='ru'` рендерит числа с запятой (`100,0%`), а проверка искала `100.0%`. Правлю тест и заодно привожу баллы к целому виду.
+
+
+  >> TOOL bash args_len=1392 result=yes
+  >> ARGS: {"command":"cd umk && python3 - <<'EOF'\n# 1) smoke_test: locale-aware проверка процента\np='smoke_test.py'; s=open(p,encoding='utf-8').read()\ns=s.replace(\"check('TEST-7: автопроверка 100%', r.statu
+  >> TOOL bash args_len=231 result=yes
+  >> ARGS: {"command":"cd umk && grep -n \"score\\|percent\\|best\" core/templates/teacher/tab_journal.html","cwd":"/tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/sessions/d7202ef1-04ed-5457-b7ef-7bc124
+  >> TOOL bash args_len=661 result=yes
+  >> ARGS: {"command":"cd umk && python3 - <<'EOF'\np='core/templates/teacher/tab_journal.html'; s=open(p,encoding='utf-8').read()\ns=s.replace(\"{% if c.percent != None %}{{ c.percent }}%\",\"{% if c.percent !=
+  >> TOOL bash args_len=845 result=yes
+  >> ARGS: {"command":"cd umk && python3 - <<'EOF'\nimport re\nedits = [\n ('core/templates/student/disc.html', \"{{ it.best.percent }}%\", \"{{ it.best.percent|floatformat:'-1' }}%\"),\n ('core/templates/studen
+  >> TOOL bash args_len=280 result=yes
+  >> ARGS: {"command":"cd /tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/sessions/d7202ef1-04ed-5457-b7ef-7bc1241189b0/workspace && echo stopping; ","cwd":"/tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7
+  >> TOOL stop_process args_len=32 result=yes
+  >> ARGS: {"process_id":"django-a30f6192"}
+  >> TOOL write_file args_len=786 result=yes
+  >> ARGS: {"path":"umk/run_demo.sh","content":"#!/usr/bin/env bash\n# Поднимает демо «УМК» с нуля: venv -> зависимости -> миграции -> демо-данные -> сервер :8000\nset -e\ncd \"$(dirname \"$0\")\"\n[ -x .venv/bi
+  >> TOOL bash args_len=359 result=yes
+  >> ARGS: {"command":"cd umk && chmod +x run_demo.sh && rm -f db.sqlite3 && rm -rf media && .venv/bin/python manage.py migrate --no-input >/dev/null 2>&1 && .venv/bin/python manage.py seed_demo >/dev/null 2>&1 
+  >> TOOL start_process args_len=254 result=yes
+  >> ARGS: {"name":"Демо УМК (Django)","command":"cd umk && exec .venv/bin/python manage.py runserver 0.0.0.0:8000 --noreload","cwd":"/tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/sessions/d7202ef1-04e
+  >> TOOL bash args_len=215 result=yes
+  >> ARGS: {"command":"cd umk && sleep 3 && .venv/bin/python smoke_test.py 2>&1 | tail -40","cwd":"/tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/sessions/d7202ef1-04ed-5457-b7ef-7bc1241189b0/workspace"
+  >> TOOL bash args_len=870 result=yes
+  >> ARGS: {"command":"cd umk && .venv/bin/python - <<'EOF'\nimport requests,re\nB='http://127.0.0.1:8000'\ns=requests.Session()\ns.get(B+'/login/'); tok=s.cookies.get('csrftoken','')\nr=s.post(B+'/login/',data=
+  >> TOOL bash args_len=1093 result=yes
+  >> ARGS: {"command":"cd umk && .venv/bin/python - <<'EOF'\nimport os, django\nos.environ.setdefault('DJANGO_SETTINGS_MODULE','config.settings')\ndjango.setup()\nfrom core.models import Attempt, User, Question\
+  >> TOOL bash args_len=700 result=yes
+  >> ARGS: {"command":"cd umk && .venv/bin/python - <<'EOF'\nimport requests,re\nB='http://127.0.0.1:8000'\ns=requests.Session()\ns.get(B+'/login/'); tok=s.cookies.get('csrftoken','')\nr=s.post(B+'/login/',data=
+  >> TOOL bash args_len=789 result=yes
+  >> ARGS: {"command":"cd umk && .venv/bin/python - <<'EOF'\nimport requests,re\nB='http://127.0.0.1:8000'\ns=requests.Session()\ns.get(B+'/login/'); tok=s.cookies.get('csrftoken','')\ns.post(B+'/login/',data={'
+  >> TOOL bash args_len=479 result=yes
+  >> ARGS: {"command":"cd umk && python3 - <<'EOF'\np='smoke_test.py'; s=open(p,encoding='utf-8').read()\nold=\"re.search(r'100[.,]0\\\\s*%', r.text)\"\nnew=\"re.search(r'100(?:[.,]0+)?\\\\s*%', r.text)\"\nasser
+  >> TOOL stop_process args_len=32 result=yes
+  >> ARGS: {"process_id":"django-9bdb7f97"}
+  >> TOOL bash args_len=335 result=yes
+  >> ARGS: {"command":"cd umk && rm -f db.sqlite3 && rm -rf media && .venv/bin/python manage.py migrate --no-input >/dev/null 2>&1 && .venv/bin/python manage.py seed_demo >/dev/null 2>&1 && echo \"db reset ok\""
+  >> TOOL start_process args_len=253 result=yes
+  >> ARGS: {"name":"Демо УМК (Django)","command":"cd umk && exec .venv/bin/python manage.py runserver 0.0.0.0:8000 --noreload","cwd":"/tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/sessions/d7202ef1-04e
+  >> TOOL bash args_len=215 result=yes
+  >> ARGS: {"command":"cd umk && sleep 3 && .venv/bin/python smoke_test.py 2>&1 | tail -40","cwd":"/tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/sessions/d7202ef1-04ed-5457-b7ef-7bc1241189b0/workspace"
+(answer) 34/34. Дополнительно прогоню GET-обход всех экранов и проверю кириллицу в PDF.
+
+
+  >> TOOL bash args_len=2981 result=yes
+  >> ARGS: {"command":"cd umk && .venv/bin/python - <<'EOF' 2>&1 | tail -30\nimport os, django\nos.environ.setdefault('DJANGO_SETTINGS_MODULE','config.settings')\ndjango.setup()\nfrom django.test import Client\n
+  >> TOOL bash args_len=1028 result=yes
+  >> ARGS: {"command":"cd umk && .venv/bin/python - <<'EOF'\nimport os, django\nos.environ.setdefault('DJANGO_SETTINGS_MODULE','config.settings')\ndjango.setup()\nfrom django.test import Client\nfrom core.models
+  >> TOOL bash args_len=1293 result=yes
+  >> ARGS: {"command":"cd umk && .venv/bin/python - <<'EOF'\nimport os, django\nos.environ.setdefault('DJANGO_SETTINGS_MODULE','config.settings')\ndjango.setup()\nfrom django.test import Client\nfrom core.models
+  >> TOOL bash args_len=372 result=yes
+  >> ARGS: {"command":"cd umk && .venv/bin/python smoke_test.py > smoke_report.txt 2>&1; tail -3 smoke_report.txt; .venv/bin/python -c \"\nimport requests; r=requests.get('http://127.0.0.1:8000/login/',timeout=1
+  >> TOOL read_file args_len=31 result=yes
+  >> ARGS: {"path":"umk/smoke_report.txt"}
+(answer) Тест не идемпотентен: со второго прогона на том же state он сам себя ломает. Делаю флаг `--fresh`.
+
+
+  >> TOOL bash args_len=3652 result=yes
+  >> ARGS: {"command":"cd umk && python3 - <<'EOF'\np='smoke_test.py'; s=open(p,encoding='utf-8').read()\n\ns=s.replace('''import io\nimport re\nimport sys\n\nimport requests\nfrom urllib.parse import urlsplit\n
+  >> TOOL bash args_len=233 result=yes
+  >> ARGS: {"command":"cd umk && cat core/views/auth.py && grep -n \"class RegisterForm\" -A 12 core/forms.py","cwd":"/tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/sessions/d7202ef1-04ed-5457-b7ef-7bc1
+  >> TOOL bash args_len=214 result=yes
+  >> ARGS: {"command":"cd umk && grep -n \"class StudentRegisterForm\" -A 25 core/forms.py","cwd":"/tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/sessions/d7202ef1-04ed-5457-b7ef-7bc1241189b0/workspace"
+  >> TOOL bash args_len=635 result=yes
+  >> ARGS: {"command":"cd umk && python3 - <<'EOF'\np='smoke_test.py'; s=open(p,encoding='utf-8').read()\ns=s.replace(\"\"\"                                      'username': NEW_USER,\\n\"\"\",\"\")\ns=s.replace
+  >> TOOL bash args_len=401 result=yes
+  >> ARGS: {"command":"cd umk && .venv/bin/python smoke_test.py --fresh > smoke_report.txt 2>&1; head -3 smoke_report.txt; tail -3 smoke_report.txt; echo \"=== повторный прогон без --fresh (должен уметь только -
+  >> TOOL write_file args_len=3434 result=yes
+  >> ARGS: {"path":"umk/README.md","content":"# УМК MVP — учебно-методический комплекс дисциплин\n\nDjango-приложение по ТЗ версии 1.1 (34 проверки приёмочного смоук-теста, все проходят).\n\n## Быстрый старт\n\n
+  >> TOOL bash args_len=1091 result=yes
+  >> ARGS: {"command":"cd umk && .venv/bin/python - <<'EOF'\nimport os, django\nos.environ.setdefault('DJANGO_SETTINGS_MODULE','config.settings')\ndjango.setup()\nfrom core.models import *\nprint('Discipline', D
+  >> TOOL write_file args_len=6510 result=yes
+  >> ARGS: {"path":"Отчёт_доводка_MVP.md","content":"# Отчёт: доводка MVP «УМК» после переноса из агент-чата\n\n**Итог: смоук-тест приёмочного сценария — 34/34 PASS.** Демо поднято и работает.\n\n---\n\n## 1. Чт
+  >> TOOL edit_file args_len=195 result=yes
+  >> ARGS: {"path":"Отчёт_доводка_MVP.md","old_text":"### 3.1 `umk/core/views/__init__.py` — отсутствовал (реальноLost)","new_text":"### 3.1 `umk/core/views/__init__.py` — отсутствовал в переданном наборе"}
+  >> TOOL bash args_len=775 result=yes
+  >> ARGS: {"command":"cd umk && .venv/bin/python -c \"\nimport requests,re\nB='http://127.0.0.1:8000'\ns=requests.Session(); s.get(B+'/login/')\nr=s.post(B+'/login/',data={'username':'teacher','password':'teach
+(answer) Готово. **Смоук-тест: 34/34 PASS**, демо работает.
+
+
+  >> TOOL present_file args_len=31 result=yes
+  >> ARGS: {"path":"Отчёт_доводка_MVP.md"}
+(answer) ## Главное: 5 из 6 «падения» уже были исправлены
+
+Последние правки старого агента (`views/teacher.py`, `tab_fos.html`, `smoke_test.py`) попали в архив. Первый прогон на вашей живой БД — ещё до моих изменений — дал: FOS/матрица, часы 72, разбивка 24/12/24/8/4, журнал CSV, вход по коду приглашения, 8 вопросов в варианте — **всё PASS**. Обрыв произошёл *после* фиксации исправлений, но *до* проверочного прогона. Отладку не начинали заново — только подтвердили.
+
+## Что пришлось починить
+
+| # | Что | Суть |
+|---|---|---|
+| 1 | **`core/views/__init__.py` отсутствовал** | `core/urls.py` зовёт `v.root`, `v.dashboard`, `v.take`… Пустой `__init__.py` → `AttributeError` на первой же команде. Файл был re-export-обёрткой и в ваш набор не вошёл — я его не запрашивал, это пробел переноса. Восстановил |
+| 2 | **Баг склейки URL** | `attempt_url = r.url` после redirect — абсолютный адрес, `BASE + attempt_url` → `'127.0.0.1:8000http://…'`. Взял путь через `urlsplit`. → автосохранение 8×POST = 200 `{ok:true}` |
+| 3 | **TEST-7 «автопроверка 100%»** | Движок прав: попытка 7 = 13/13, `percent=100.0`, `passed=True`, включая эссе в `auto`. Падало из-за локали: `LANGUAGE_CODE='ru'` рендерит `100,0%`, проверка искала `100.0%`. Тест сделал нечувствительным к локали + в шаблонах `floatformat:'-1'` (было `13,0 / 13,0` → стало `13 / 13`) |
+| 4 | **Тест не идемпотентен** | Со 2-го прогона падали 11 проверок (занятый `newstudent@example.com`, разобранная очередь проверки, исчерпанный лимит попыток). Добавил `--fresh` (пересоздаёт БД + сидинг), уникальный e-mail, идемпотентный `login()`. Теперь 34/34 дважды подряд |
+| 5 | **Шрифты** | `core/assets/fonts/` в архив не входил → PDF ФОС молча откатывался на Helvetica и терял кириллицу. Поставил DejaVuSans(+Bold), проверил: шрифт встроен в PDF-поток |
+
+## Сверх смоук-теста
+
+**GET-обход 27 экранов преподавателя** — все вкладки, формы, банк, импорт, нормы, калькулятор, статистика, админка — 27/27 без единой 500. Экспорт: PDF 52 403 Б, DOCX 38 163 Б, журнал XLSX + CSV. Защищённая выдача: РПД — `filename*=utf-8''RPD_ИТ.01.docx`, материал — `inline` (онлайн-PDF); попытка читать РПД дисциплины без зачисления → 404. Студент на `/teacher/` → 403.
+
+## Файлы
+
+- **`Отчёт_доводка_MVP.md`** — то, что открыто выше
+- **`umk/README.md`** — запуск, демо-доступы, структура, 6 замечаний по переносу на сервер вуза
+- **`umk/run_demo.sh`** — venv → зависимости → шрифты → миграции → сидинг → сервер одной командой
+- **`umk/smoke_report.txt`** — полный вывод 34/34
+
+Сервер поднят на `0.0.0.0:8000`, предпросмотр доступен. Вход: `teacher / teacher123`. Дисциплины — «Программирование на Python», «Базы данных и SQL», «Высшая математика»; коды приглашения сгенерированы заново, видны во вкладке «Студенты».
+
+Два момента, где нужна ваша сверка, а не моя правка: **разделители/кодировка CSV журнала** под вашу выгрузку из электронного журнала вуза (сейчас UTF-8+BOM, запятая) и **режим проверки эссе** — авто по ключевым словам даёт 3/3 балла на коротком ответе, для реальных работ надёжнее `manual`.
+
+==========================================================================================
+[28] user  files=[]
+------------------------------------------------------------------------------------------
+Скачал написанный код, как мне его запустить?
+
+==========================================================================================
+[29] assistant  files=[]
+------------------------------------------------------------------------------------------
+  >> TOOL bash args_len=597 result=yes
+  >> ARGS: {"command":"cd /tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/sessions/d7202ef1-04ed-5457-b7ef-7bc1241189b0/workspace && echo \"python: $(python3 -V 2>&1)\" && echo \"py launcher: $(command -
+(answer) Дам вам готовые лаунчеры под Windows и Linux/macOS, чтобы не набирать команды вручную.
+
+
+  >> TOOL write_file args_len=1752 result=yes
+  >> ARGS: {"path":"start.bat","content":"@echo off\nREM ============================================================\nREM  Запуск демо «УМК» на Windows. Python 3.10+ должен быть установлен.\nREM  Скачайте его с
+  >> TOOL bash args_len=1856 result=yes
+  >> ARGS: {"command":"cd /tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/sessions/d7202ef1-04ed-5457-b7ef-7bc1241189b0/workspace && cat > smoke_test.bat <<'EOF'\n@echo off\nREM Проверка приёмочного сцен
+  >> TOOL bash args_len=280 result=yes
+  >> ARGS: {"command":"cd /tmp/clean && bash run_demo.sh > /tmp/clean/server.log 2>&1 &\nsleep 45; echo \"=== server.log:\"; tail -12 /tmp/clean/server.log","cwd":"/tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a70
+  >> TOOL bash args_len=416 result=yes
+  >> ARGS: {"command":"cd /tmp/clean/umk && (.venv/bin/python manage.py runserver 0.0.0.0:8001 --noreload > /tmp/clean/s2.log 2>&1 &) ; sleep 6; sed -i \"s|BASE = 'http://127.0.0.1:8000'|BASE = 'http://127.0.0.1
+  >> TOOL bash args_len=330 result=yes
+  >> ARGS: {"command":"cd /tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/sessions/d7202ef1-04ed-5457-b7ef-7bc1241189b0/workspace && sed -n '1,25p' umk/README.md && echo \"...\" && rm -rf /tmp/clean","cw
+  >> TOOL edit_file args_len=1453 result=yes
+  >> ARGS: {"path":"umk/README.md","old_text":"Сервер: `http://localhost:8000` · админка: `/admin/`","new_text":"Сервер: `http://localhost:8000` · админка: `/admin/`\n\n**Windows:** запустите `start.bat` (он леж
+  >> TOOL bash args_len=1651 result=yes
+  >> ARGS: {"command":"cd /tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/sessions/d7202ef1-04ed-5457-b7ef-7bc1241189b0/workspace && cp umk/run_demo.sh umk/README.md ./ && ls -la && python3 - <<'EOF'\np=
+  >> TOOL bash args_len=1168 result=yes
+  >> ARGS: {"command":"cd /tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/sessions/d7202ef1-04ed-5457-b7ef-7bc1241189b0/workspace && python3 - <<'EOF'\nimport tarfile, os\nout='UMK_готовый_проект.tar.gz'
+  >> TOOL present_file args_len=20 result=yes
+  >> ARGS: {"path":"README.md"}
+(answer) Сделал два лаунчера и **проверил путь «с нуля»**: скопировал проект без `.venv`/`db.sqlite3`/`media`, выполнил команды из инструкции — зависимости встали, миграции применились, `seed_demo` создал демо, смоук-тест дал **34/34 PASS**. Так что ниже — протестированный порядок, а не теория.
+
+## Windows — один шаг
+Двойной клик по **`start.bat`** (он лежит рядом с папкой `umk/`). Он сам: создаёт venv → ставит Django/openpyxl/python-docx/reportlab → применяет миграции → наполняет демо-данными → поднимает сервер и пишет адрес.
+
+Потом: браузер → **http://127.0.0.1:8000**, вход `teacher / teacher123`. Остановка — `Ctrl+C` в окне.
+
+**Единственное предварительное условие:** установленный Python 3.10+ с галкой **«Add python.exe to PATH»**. Проверить: откройте `cmd` и введите `python --version`. Если «не является внутренней командой» — поставьте Python с python.org и переустановите с этой галкой.
+
+## Linux / macOS — один шаг
+```bash
+bash run_demo.sh
+```
+
+## Вручную (если лаунчер не подошёл)
+```bash
+cd umk
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt requests      # Windows: .venv\Scripts\pip install ...
+.venv/bin/python manage.py migrate
+.venv/bin/python manage.py seed_demo
+.venv/bin/python manage.py runserver 0.0.0.0:8000 --noreload
+```
+
+## Проверка приёмки
+```bash
+smoke_test.bat          # Windows
+# или: cd umk && .venv/bin/python smoke_test.py --fresh
+```
+Сервер при этом должен работать в **другом** окне, флаг `--fresh` пересоздаёт БД — иначе тест сам себя ломает на повторном прогоне (регистрирует занятого студента, разбирает очередь проверки).
+
+## Три вещи про перенос на вашу машину
+1. **`umk/.venv` с собой тащить нельзя** — внутри абсолютные пути этой песочницы, на другом компьютере он не заведётся. Папка пересоздаётся командой `python -m venv` за минуту, вес проекта без неё — 1,9 МБ.
+2. **`db.sqlite3` и `media/` тоже не нужны** — `seed_demo` их генерирует, и коды приглашений при этом **меняются** (в прошлый раз были `54378AC7/11C79CAA/84CB600A`, в новом прогоне — другие). Актуальные всегда видны во вкладке «Студенты» и в выводе `seed_demo`.
+3. **Шрифты `umk/core/assets/fonts/DejaVuSans*.ttf`** — обязательны, иначе PDF ФОС теряет кириллицу: `exports.py` молча откатывается на Helvetica. В этой сборке лежат на месте.
+
+Частые отказы (порт занят, `No module named 'core'`, отсутствие `views/__init__.py`, антивирус на `.bat`) с решениями — в таблице внутри **`README.md`**, он открыт у вас в просмотрщике.
+
+## Архив
+Собрал готовое к переносу: **`UMK_готовый_проект.tar.gz`** (1,85 МБ, 105 файлов) — `umk/` без venv и БД, плюс `start.bat`, `smoke_test.bat`, `run_demo.sh`, `README.md`, отчёт и анализ. Распаковываете → двойной клик по `start.bat`.
+
+Если сейчас запустите и что-то пойдёт не так — пришлите последние 5-10 строк из окна консоли, разберу по месту.
+
+==========================================================================================
+[30] user  files=[]
+------------------------------------------------------------------------------------------
+'q' is not recognized as an internal or external command,
+operable program or batch file.
+'�рнет.' is not recognized as an internal or external command,
+operable program or batch file.
+Press any key to continue . . .
+
+
+==========================================================================================
+[31] assistant  files=[]
+------------------------------------------------------------------------------------------
+Лимит использования исчерпан. Перейдите на более высокий тариф или дождитесь восстановления недельного лимита, чтобы продолжить.
+(answer) Это классическая поломка `.bat` с кириллицей: CMD читает файл в русской OEM-кодировке CP866, а я сохранил его в UTF-8 — символы разъехались, и часть строк командная оболочка начала исполнять как команды (отсюда `'q' is not recognized` и битый «…рнет.»). `chcp 65001` от UTF-8 не помогает — сам разбор файла идёт до неё.
+
+Исправляю так, чтобы проблема исчезла навсегда: `.bat` становится чистым ASCII, вся логика и русские сообщения — в Python-скрипте, который всегда исполняется по пути исходников.
+
+
+  >> TOOL bash args_len=202 result=yes
+  >> ARGS: {"command":"command -v cmd iconv unix2dos; echo \"---\"; python3 -V","cwd":"/tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/sessions/d7202ef1-04ed-5457-b7ef-7bc1241189b0/workspace","timeout":6
+  >> TOOL write_file args_len=7663 result=yes
+  >> ARGS: {"path":"installer.py","content":"#!/usr/bin/env python3\n# -*- coding: utf-8 -*-\n\"\"\"Установщик и запускатор демо «УМК».\n\nВесь код — чистый ASCII. Русские сообщения идут через Python, а не через
+  >> TOOL bash args_len=1587 result=yes
+  >> ARGS: {"command":"cd /tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/sessions/d7202ef1-04ed-5457-b7ef-7bc1241189b0/workspace && python3 - <<'EOF'\np='installer.py'; s=open(p,encoding='utf-8').read()
+  >> TOOL bash args_len=1793 result=yes
+  >> ARGS: {"command":"cd /tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/sessions/d7202ef1-04ed-5457-b7ef-7bc1241189b0/workspace && rm -f start.bat smoke_test.bat && python3 - <<'EOF'\n# .bat строго ASC
+  >> TOOL bash args_len=747 result=yes
+  >> ARGS: {"command":"cd /tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/sessions/d7202ef1-04ed-5457-b7ef-7bc1241189b0/workspace && python3 -c \"\np='installer.py'; s=open(p,encoding='utf-8').read()\ns=
+  >> TOOL bash args_len=235 result=yes
+  >> ARGS: {"command":"cd /tmp/wintest && timeout 900 python3 installer.py --smoke --port 8001 2>&1 | tail -25","cwd":"/tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/sessions/d7202ef1-04ed-5457-b7ef-7bc
+  >> TOOL bash args_len=996 result=yes
+  >> ARGS: {"command":"cd /tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/sessions/d7202ef1-04ed-5457-b7ef-7bc1241189b0/workspace && python3 - <<'EOF'\np='installer.py'; s=open(p,encoding='utf-8').read()
+  >> TOOL bash args_len=652 result=yes
+  >> ARGS: {"command":"cd /tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/sessions/d7202ef1-04ed-5457-b7ef-7bc1241189b0/workspace && python3 - <<'EOF'\np='installer.py'; s=open(p,encoding='utf-8').read()
+  >> TOOL bash args_len=710 result=yes
+  >> ARGS: {"command":"cd /tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/sessions/d7202ef1-04ed-5457-b7ef-7bc1241189b0/workspace && python3 - <<'EOF'\np='installer.py'; s=open(p,encoding='utf-8').read()
+  >> TOOL bash args_len=269 result=yes
+  >> ARGS: {"command":"cd /tmp/wintest && timeout 600 python3 installer.py --smoke --port 8001 2>&1 | grep -E \"PASS|FAIL|ИТОГ|Итог\" | tail -40","cwd":"/tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/se
+(answer) Нашёл гонку: `--fresh` пересоздаёт БД **после** старта сервера. Переношу сброс до запуска сервера.
+
+
+  >> TOOL bash args_len=3076 result=yes
+  >> ARGS: {"command":"cd /tmp/arena/tenants/cb506dbe-a59c-4820-90d0-3a7039278b5a/sessions/d7202ef1-04ed-5457-b7ef-7bc1241189b0/workspace && python3 - <<'EOF'\np='installer.py'; s=open(p,encoding='utf-8').read()
+  >> TOOL bash args_len=852 result=yes
+  >> ARGS: {"command":"cd /tmp/wintest && rm -rf umk/db.sqlite3 umk/media && umk/.venv/bin/python umk/manage.py migrate --no-input >/dev/null && umk/.venv/bin/python umk/manage.py seed_demo >/dev/null && umk/.ve
+  >> TOOL bash args_len=839 result=yes
+  >> ARGS: {"command":"cd /tmp/wintest/umk && .venv/bin/python - <<'EOF'\nimport os, django, re\nos.environ.setdefault('DJANGO_SETTINGS_MODULE','config.settings'); django.setup()\nfrom django.test import Client\
+  >> TOOL bash args_len=843 result=yes
+  >> ARGS: {"command":"cd /tmp/wintest/umk && (.venv/bin/python manage.py runserver 0.0.0.0:8002 --noreload > /tmp/wintest/srv.log 2>&1 &) ; sleep 5; .venv/bin/python - <<'EOF'\nimport requests, re\nB='http://12
+  >> TOOL bash args_len=420 result=yes
+  >> ARGS: {"command":"cd /tmp/wintest && timeout 600 python3 installer.py --smoke --port 8001 > /tmp/wintest/run.log 2>&1; grep -n \"PORT\\|BASE\" /tmp/wintest/installer.py | head; echo \"=== начало лога:\"; gr

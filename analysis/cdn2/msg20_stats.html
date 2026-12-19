@@ -1,0 +1,24 @@
+
+{% extends 'base.html' %}
+{% block title %}Статистика — {{ a.title }}{% endblock %}
+{% block content %}
+<h1>Статистика: {{ a.title }}</h1>
+<p class="muted"><a href="{% url 't_journal' pk=disc.pk %}">← Журнал</a> · {{ disc.title }} · {{ a.get_kind_display }}</p>
+<div class="grid cols-3">
+  <div class="card"><div class="muted">Попыток всего / завершено</div><div class="result-big">{{ st.total }} / {{ st.finished }}</div></div>
+  <div class="card"><div class="muted">Средний результат</div><div class="result-big">{% if st.avg != None %}{{ st.avg }}%{% else %}—{% endif %}</div></div>
+  <div class="card"><div class="muted">Успешно (≥ {{ a.pass_percent }}%)</div><div class="result-big">{% if st.pass_rate != None %}{{ st.pass_rate }}%{% else %}—{% endif %}</div></div>
+</div>
+<div class="card">
+  <h2 style="margin-top:0;">Сложность вопросов (доля полных баллов)</h2>
+  <div class="table-wrap"><table>
+    <tr><th>Вопрос</th><th>Тип</th><th>Полностью верно</th><th>%</th></tr>
+    {% for qs in st.questions %}
+      <tr><td>{{ qs.question.text|truncatechars:90 }}</td><td>{{ qs.question.get_qtype_display }}</td>
+          <td>{{ qs.full }} из {{ st.finished }}</td>
+          <td>{% if qs.rate != None %}{{ qs.rate }}%{% else %}—{% endif %}</td></tr>
+    {% endfor %}
+  </table></div>
+  <p class="muted">Ожидают проверки: {{ st.pending }} · студентов завершили: {{ st.students }}</p>
+</div>
+{% endblock %}

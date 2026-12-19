@@ -1,0 +1,84 @@
+
+{% extends 'base.html' %}
+{% block title %}{{ a.title }} — прохождение{% endblock %}
+{% block content %}
+<div class="spread">
+  <h1>{{ a.title }}</h1>
+  {% if seconds_left != None %}<div>Осталось времени: <span id="timer" class="timer">…</span></div>{% endif %}
+</div>
+<p class="muted">{{ disc.title }} · {{ a.get_kind_display }} · ответы сохраняются автоматически · проходной балл {{ a.pass_percent }}%</p>
+
+<form id="submit-form" method="post" action="{% url 's_submit' attempt_id=attempt.pk %}">{% csrf_token %}</form>
+
+{% for item in items %}
+  <div class="qcard" data-qid="{{ item.q.pk }}" data-qtype="{{ item.q.qtype }}">
+    <div class="qtext">{{ forloop.counter }}. {{ item.q.text }}
+      <span class="badge">{{ item.label }} · {{ item.q.points }} б.</span></div>
+
+    {% if item.q.qtype == 'single' %}
+      {% for opt in item.opts %}
+        <label style="font-weight:400;display:block;margin:4px 0;">
+          <input type="radio" name="q{{ item.q.pk }}" value="{{ opt.id }}" {% if item.saved == opt.id %}checked{% endif %}>{{ opt.text }}</label>
+      {% endfor %}
+
+    {% elif item.q.qtype == 'multiple' %}
+      {% for opt in item.opts %}
+        <label style="font-weight:400;display:block;margin:4px 0;">
+          <input type="checkbox" value="{{ opt.id }}" {% if opt.id in item.saved_list %}checked{% endif %}>{{ opt.text }}</label>
+      {% endfor %}
+
+    {% elif item.q.qtype == 'tf' %}
+      <label style="font-weight:400;"><input type="radio" name="q{{ item.q.pk }}" value="true" {% if item.saved == True %}checked{% endif %}>Верно</label>
+      <label style="font-weight:400;margin-left:16px;"><input type="radio" name="q{{ item.q.pk }}" value="false" {% if item.saved == False %}checked{% endif %}>Неверно</label>
+
+    {% elif item.q.qtype == 'short' %}
+      <input type="text" placeholder="Ваш ответ" value="{{ item.saved|default:'' }}">
+
+    {% elif item.q.qtype == 'numeric' %}
+      <input type="text" inputmode="decimal" placeholder="Число" value="{{ item.saved|default:'' }}" style="max-width:200px;">
+
+    {% elif item.q.qtype == 'matching' %}
+      <table style="max-width:560px;">
+        {% for row in item.rows %}
+          <tr><td>{{ row.left }}</td>
+            <td><select data-left="{{ row.left }}">
+              <option value="">— выберите —</option>
+              {% for right in item.opts %}<option value="{{ right }}" {% if row.selected == right %}selected{% endif %}>{{ right }}</option>{% endfor %}
+            </select></td></tr>
+        {% endfor %}
+      </table>
+
+    {% elif item.q.qtype == 'ordering' %}
+      <p class="muted">Укажите позицию каждого элемента (1 — первый).</p>
+      {% for row in item.rows %}
+        <div class="row" style="margin:4px 0;">
+          <span style="min-width:260px;">{{ row.item }}</span>
+          <select data-item="{{ row.item }}" style="max-width:130px;">
+            <option value="">позиция…</option>
+            {% for p in item.positions %}<option value="{{ p }}" {% if row.pos == p %}selected{% endif %}>{{ p }}</option>{% endfor %}
+          </select>
+        </div>
+      {% endfor %}
+
+    {% elif item.q.qtype == 'essay' %}
+      <textarea rows="5" placeholder="Развёрнутый ответ…">{{ item.saved|default:'' }}</textarea>
+      {% if item.q.essay_mode == 'manual' %}<p class="muted">Ответ проверит преподаватель вручную.</p>{% endif %}
+    {% endif %}
+
+    <div class="savehint"></div>
+  </div>
+{% endfor %}
+
+<button class="btn" type="button" onclick="document.getElementById('submit-form').submit()">Завершить попытку</button>
+<a class="btn secondary" href="{% url 's_disc' pk=disc.pk %}">Выйти (попытка сохранится)</a>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  window.TAKE_CONFIG = {
+    saveUrl: '{% url "s_save" attempt_id=attempt.pk %}',
+    resultUrl: '{% url "s_result" attempt_id=attempt.pk %}',
+    secondsLeft: {% if seconds_left != None %}{{ seconds_left }}{% else %}null{% endif %}
+  };
+</script>
+{% endblock %}

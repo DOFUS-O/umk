@@ -1,0 +1,14 @@
+
+{% extends 'base.html' %}
+{% block title %}Вход — УМК{% endblock %}
+{% block content %}
+<div class="card" style="max-width:480px;margin:40px auto;">
+  <h1>Вход в систему</h1>
+  <form method="post">{% csrf_token %}
+    {% include 'partials/form.html' with form=form %}
+    <button class="btn" type="submit">Войти</button>
+  </form>
+  <p class="muted" style="margin-top:14px;">Студент? <a href="{% url 'register' %}">Зарегистрируйтесь</a> и введите код приглашения дисциплины.</p>
+  <p class="muted">Демо-доступы: преподаватель <span class="code">teacher / teacher123</span>, студент <span class="code">student1 / student123</span></p>
+</div>
+{% endblock %}

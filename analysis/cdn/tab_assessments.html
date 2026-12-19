@@ -1,0 +1,32 @@
+
+{% extends 'teacher/discipline_base.html' %}
+{% block tab_content %}
+<div class="spread">
+  <h2 style="margin:0;">Тесты и практики</h2>
+  <div class="row">
+    <a class="btn small secondary" href="{% url 't_bank' vid=version.pk %}">Банк вопросов ({{ bank_count }})</a>
+    <a class="btn" href="{% url 't_assessment_new' pk=disc.pk %}">+ Тест / практика</a>
+  </div>
+</div>
+<p class="muted">Практики — разновидность тестирования: развёрнутый ответ или выбор из вариантов. Правила (время, попытки, проходной балл) настраиваются для каждого материала (TEST-4).</p>
+<div class="table-wrap"><table>
+  <tr><th>Название</th><th>Вид</th><th>Вопросов</th><th>Время</th><th>Попытки</th><th>Проходной</th><th>Доступ</th><th></th></tr>
+  {% for a in assessments %}
+    <tr>
+      <td><a href="{% url 't_assessment_edit' aid=a.pk %}">{{ a.title }}</a></td>
+      <td>{{ a.get_kind_display }}</td>
+      <td>{{ a.assessment_questions.count }}</td>
+      <td>{% if a.time_limit_min %}{{ a.time_limit_min }} мин{% else %}—{% endif %}</td>
+      <td>{{ a.attempts_limit|default:'∞' }}</td>
+      <td>{{ a.pass_percent }}%</td>
+      <td>{% if a.is_open %}<span class="badge ok">открыт</span>{% else %}<span class="badge gray">закрыт</span>{% endif %}</td>
+      <td class="row">
+        <a class="btn small secondary" href="{% url 't_stats' aid=a.pk %}">Статистика</a>
+        <form method="post" action="{% url 't_assessment_delete' aid=a.pk %}" class="inline" data-confirm="Удалить оценочный материал вместе с попытками?">{% csrf_token %}
+          <button class="btn small danger" type="submit">×</button>
+        </form>
+      </td>
+    </tr>
+  {% empty %}<tr><td colspan="8" class="muted">Пока нет тестов и практик.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

@@ -1,0 +1,12 @@
+
+{% extends 'base.html' %}
+{% block title %}Новая компетенция — УМК{% endblock %}
+{% block content %}
+<h1>Новая компетенция</h1>
+<div class="card">
+  <form method="post">{% csrf_token %}
+    {% include 'partials/form.html' with form=form %}
+    <button class="btn" type="submit">Добавить в справочник</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+
+{% extends 'base.html' %}
+{% block title %}{{ disc.title }} — УМК{% endblock %}
+{% block content %}
+<div class="spread">
+  <h1>{{ disc.title }} {% if disc.is_archived %}<span class="badge gray">архив</span>{% endif %}</h1>
+  <div class="row">
+    <a class="btn small secondary" href="{% url 't_disc_edit' pk=disc.pk %}">Редактировать</a>
+    <form method="post" action="{% url 't_disc_delete' pk=disc.pk %}" class="inline"
+          data-confirm="Удалить дисциплину? Если есть результаты студентов, она будет архивирована.">{% csrf_token %}
+      <button class="btn small danger" type="submit">Удалить / архивировать</button>
+    </form>
+  </div>
+</div>
+<p class="muted">{{ disc.code|default:'без шифра' }} · {{ disc.department|default:'кафедра не указана' }} · код приглашения <span class="code">{{ disc.invite_code }}</span></p>
+<nav class="subnav">
+  {% for key, label in tabs %}
+    <a href="{% if key == 'umk' %}{% url 't_disc' pk=disc.pk %}{% elif key == 'materials' %}{% url 't_materials' pk=disc.pk %}{% elif key == 'assessments' %}{% url 't_assessments' pk=disc.pk %}{% elif key == 'fos' %}{% url 't_fos' pk=disc.pk %}{% elif key == 'students' %}{% url 't_students' pk=disc.pk %}{% else %}{% url 't_journal' pk=disc.pk %}{% endif %}"
+       class="{% if tab == key %}active{% endif %}">{{ label }}</a>
+  {% endfor %}
+</nav>
+{% block tab_content %}{% endblock %}
+{% endblock %}

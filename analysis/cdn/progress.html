@@ -1,0 +1,28 @@
+
+{% extends 'base.html' %}
+{% block title %}Мой прогресс — {{ disc.title }}{% endblock %}
+{% block content %}
+<h1>Мой прогресс: {{ disc.title }}</h1>
+<p class="muted"><a href="{% url 's_disc' pk=disc.pk %}">← Страница дисциплины</a></p>
+{% for row in rows %}
+  <div class="card">
+    <div class="spread">
+      <h3 style="margin:0;">{{ row.a.title }} <span class="badge">{{ row.a.get_kind_display }}</span></h3>
+      {% if row.best %}<span>Лучший: <b>{{ row.best.percent }}%</b> <span class="badge ok">оценка {{ row.best.grade }}</span></span>{% endif %}
+    </div>
+    <div class="table-wrap"><table>
+      <tr><th>Попытка</th><th>Статус</th><th>Баллы</th><th>%</th><th>Оценка</th><th></th></tr>
+      {% for at in row.attempts %}
+        <tr>
+          <td>{{ at.started_at|date:'d.m.Y H:i' }}</td>
+          <td>{{ at.get_status_display }}</td>
+          <td>{{ at.score }} / {{ at.max_points }}</td>
+          <td>{% if at.percent != None %}{{ at.percent }}%{% else %}—{% endif %}</td>
+          <td>{{ at.grade|default:'—' }}</td>
+          <td><a href="{% url 's_result' attempt_id=at.pk %}">Открыть</a></td>
+        </tr>
+      {% empty %}<tr><td colspan="6" class="muted">Попыток ещё не было.</td></tr>{% endfor %}
+    </table></div>
+  </div>
+{% empty %}<div class="card"><p class="muted">Оценочных материалов нет.</p></div>{% endfor %}
+{% endblock %}

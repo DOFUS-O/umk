@@ -1,0 +1,20 @@
+
+{% extends 'teacher/discipline_base.html' %}
+{% block tab_content %}
+<div class="card">
+  <h2 style="margin-top:0;">Код приглашения</h2>
+  <p>Студент регистрируется сам и вводит код: <span class="code" style="font-size:20px;">{{ disc.invite_code }}</span></p>
+  <form method="post" action="{% url 't_code_regen' pk=disc.pk %}" data-confirm="Сгенерировать новый код? Старый перестанет работать.">{% csrf_token %}
+    <button class="btn small secondary" type="submit">Сгенерировать новый код</button>
+  </form>
+</div>
+<div class="card">
+  <h2 style="margin-top:0;">Зачисленные студенты ({{ enrollments|length }})</h2>
+  <div class="table-wrap"><table>
+    <tr><th>ФИО</th><th>E-mail</th><th>Дата присоединения</th></tr>
+    {% for e in enrollments %}
+      <tr><td>{{ e.student.display_name }}</td><td>{{ e.student.email|default:e.student.username }}</td><td>{{ e.joined_at|date:'d.m.Y H:i' }}</td></tr>
+    {% empty %}<tr><td colspan="3" class="muted">Пока никто не присоединился.</td></tr>{% endfor %}
+  </table></div>
+</div>
+{% endblock %}

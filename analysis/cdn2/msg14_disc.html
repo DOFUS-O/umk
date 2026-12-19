@@ -1,0 +1,71 @@
+
+{% extends 'base.html' %}
+{% block title %}{{ disc.title }} — УМК{% endblock %}
+{% block content %}
+<h1>{{ disc.title }}</h1>
+<p class="muted">{{ disc.department|default:'' }} · <a href="{% url 's_progress' pk=disc.pk %}">Мой прогресс →</a></p>
+
+{% if not v %}
+  <div class="card"><p>УМК этой дисциплины ещё не опубликован преподавателем. Зайдите позже.</p></div>
+{% else %}
+  <div class="card">
+    <h2 style="margin-top:0;">Рабочая программа дисциплины</h2>
+    {% if rpd %}
+      <p class="muted">{{ rpd.get_program_type_display }} · форма контроля: {{ rpd.get_control_form_display }} · {{ v.academic_year }}, сем. {{ v.semester }}</p>
+      <table class="hours-table">
+        <tr><th>Всего, ч</th><th>Лекции</th><th>Практические</th><th>Лабораторные</th><th>СРС</th><th>Контроль</th></tr>
+        <tr><td><b>{{ rpd.total_hours }}</b></td><td>{{ rpd.h_lecture }}</td><td>{{ rpd.h_practice }}</td><td>{{ rpd.h_lab }}</td><td>{{ rpd.h_srs }}</td><td>{{ rpd.h_control }}</td></tr>
+      </table>
+      {% if rpd.annotation %}<p>{{ rpd.annotation }}</p>{% endif %}
+      <p>{% for c in v.competencies.all %}<span class="badge">{{ c.code }}</span> {% endfor %}</p>
+      {% if rpd.file %}<p>📄 <a href="{% url 'f_rpd' version_id=v.pk %}" target="_blank">Открыть файл РПД</a></p>{% endif %}
+    {% else %}<p class="muted">РПД не заполнена.</p>{% endif %}
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;">Учебные материалы</h2>
+    <ul class="clean">
+      {% for m in materials %}
+        <li>
+          <b>{{ m.title }}</b> <span class="badge">{{ m.get_kind_display }}</span>
+          {% if m.topic %}<span class="muted">· {{ m.topic }}</span>{% endif %}
+          {% if m.description %}<br><span class="muted">{{ m.description|truncatechars:140 }}</span>{% endif %}
+          <br>
+          {% if m.file %}{% if m.is_pdf %}<a href="{% url 'f_material' pk=m.pk %}" target="_blank">Читать PDF онлайн</a> · {% endif %}
+            <a href="{% url 'f_material' pk=m.pk %}">Скачать файл</a>{% endif %}
+          {% if m.url %}<a href="{{ m.url }}" target="_blank" rel="noopener">Внешний ресурс (видео/облако)</a>{% endif %}
+        </li>
+      {% empty %}<li class="muted">Материалов пока нет.</li>{% endfor %}
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;">Тесты и практики</h2>
+    <div class="table-wrap"><table>
+      <tr><th>Название</th><th>Вид</th><th>Время</th><th>Попытки</th><th>Лучший результат</th><th></th></tr>
+      {% for it in items %}
+        <tr>
+          <td><b>{{ it.a.title }}</b><br><span class="muted">{{ it.a.description|truncatechars:80 }}</span></td>
+          <td>{{ it.a.get_kind_display }}</td>
+          <td>{% if it.a.time_limit_min %}{{ it.a.time_limit_min }} мин{% else %}—{% endif %}</td>
+          <td>{% if it.left != None %}осталось {{ it.left }} из {{ it.a.attempts_limit }}{% else %}∞{% endif %}</td>
+          <td>{% if it.best %}{{ it.best.percent }}% <span class="badge ok">{{ it.best.grade }}</span>
+              {% elif it.pending %}<span class="badge warn">ожидает проверки</span>
+              {% else %}<span class="muted">—</span>{% endif %}</td>
+          <td>
+            {% if it.in_progress %}
+              <a class="btn small" href="{% url 's_take' attempt_id=it.in_progress.pk %}">Продолжить</a>
+            {% elif it.left == 0 %}
+              <span class="muted">лимит исчерпан</span>
+            {% else %}
+              <form method="post" action="{% url 's_start' aid=it.a.pk %}" class="inline">{% csrf_token %}
+                <button class="btn small" type="submit">Начать</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}<tr><td colspan="6" class="muted">Оценочных материалов пока нет.</td></tr>{% endfor %}
+    </table></div>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,14 @@
+
+{% extends 'base.html' %}
+{% block title %}Материал — {{ disc.title }}{% endblock %}
+{% block content %}
+<h1>{% if m %}Редактирование материала{% else %}Новый материал{% endif %}</h1>
+<p class="muted">{{ disc.title }}</p>
+<div class="card">
+  <form method="post" enctype="multipart/form-data">{% csrf_token %}
+    {% include 'partials/form.html' with form=form %}
+    <button class="btn" type="submit">Сохранить</button>
+    <a class="btn secondary" href="{% url 't_materials' pk=disc.pk %}">Отмена</a>
+  </form>
+</div>
+{% endblock %}

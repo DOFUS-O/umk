@@ -1,0 +1,14 @@
+
+{% extends 'base.html' %}
+{% block title %}Запись ФОС — {{ disc.title }}{% endblock %}
+{% block content %}
+<h1>{% if item %}Редактирование записи ФОС{% else %}Новая запись ФОС{% endif %}</h1>
+<p class="muted">{{ disc.title }}</p>
+<div class="card">
+  <form method="post">{% csrf_token %}
+    {% include 'partials/form.html' with form=form %}
+    <button class="btn" type="submit">Сохранить</button>
+    <a class="btn secondary" href="{% url 't_fos' pk=disc.pk %}">Отмена</a>
+  </form>
+</div>
+{% endblock %}

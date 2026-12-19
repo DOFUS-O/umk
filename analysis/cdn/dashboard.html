@@ -1,0 +1,30 @@
+
+{% extends 'base.html' %}
+{% block title %}Мои дисциплины — УМК{% endblock %}
+{% block content %}
+<div class="spread">
+  <h1>Мои дисциплины</h1>
+  <div class="row">
+    {% if pending %}<a class="badge warn" href="{% url 't_review' %}">Ожидают проверки: {{ pending }}</a>{% endif %}
+    <a class="btn" href="{% url 't_disc_new' %}">+ Новая дисциплина</a>
+  </div>
+</div>
+<div class="grid cols-2">
+  {% for d in discs %}
+    <div class="card disc-card">
+      <div class="spread">
+        <h3><a href="{% url 't_disc' pk=d.pk %}">{{ d.title }}</a></h3>
+        {% if d.is_archived %}<span class="badge gray">архив</span>
+        {% elif d.published_version %}<span class="badge ok">УМК опубликован</span>
+        {% else %}<span class="badge warn">черновик</span>{% endif %}
+      </div>
+      <p class="muted">{{ d.code|default:'—' }} · {{ d.department|default:'кафедра не указана' }}</p>
+      <p>{{ d.description|truncatechars:140 }}</p>
+      <p class="muted">Код приглашения: <span class="code">{{ d.invite_code }}</span></p>
+      <a class="btn small secondary" href="{% url 't_disc' pk=d.pk %}">Открыть УМК</a>
+    </div>
+  {% empty %}
+    <div class="card"><p>Дисциплин пока нет. Создайте первую — часы можно заполнить из справочника норм ({{ norms_count }} записей) или калькулятором.</p></div>
+  {% endfor %}
+</div>
+{% endblock %}

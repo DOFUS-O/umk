@@ -1,0 +1,51 @@
+
+{% extends 'base.html' %}
+{% block title %}Результат — {{ a.title }}{% endblock %}
+{% block content %}
+<h1>Результат: {{ a.title }}</h1>
+<p class="muted"><a href="{% url 's_disc' pk=disc.pk %}">← {{ disc.title }}</a> · {{ a.get_kind_display }}</p>
+
+<div class="card">
+  {% if attempt.status == 'pending_review' %}
+    <span class="badge warn">Ожидает проверки преподавателя</span>
+    <p>Автопроверяемые вопросы оценены ({{ attempt.score }} б.). Развёрнутые ответы проверит преподаватель — итоговый процент и оценка появятся после проверки.</p>
+  {% else %}
+    <div class="row" style="gap:26px;">
+      <div><div class="muted">Результат</div><div class="result-big">{{ attempt.percent }}%</div></div>
+      <div><div class="muted">Баллы</div><div class="result-big">{{ attempt.score }} / {{ attempt.max_points }}</div></div>
+      <div><div class="muted">Оценка</div><div class="result-big">{{ attempt.grade|default:'—' }}</div></div>
+      <div><div class="muted">Зачёт (≥ {{ a.pass_percent }}%)</div>
+        <div style="margin-top:8px;">{% if attempt.passed %}<span class="badge ok">зачтено</span>{% else %}<span class="badge err">не зачтено</span>{% endif %}</div></div>
+    </div>
+  {% endif %}
+  <p class="muted">Попытка от {{ attempt.started_at|date:'d.m.Y H:i' }}{% if attempt.finished_at %}, завершена {{ attempt.finished_at|date:'d.m.Y H:i' }}{% endif %}</p>
+  <div class="row">
+    {% if left == None or left > 0 %}
+      <form method="post" action="{% url 's_start' aid=a.pk %}" class="inline">{% csrf_token %}
+        <button class="btn" type="submit">Пройти ещё раз</button>
+      </form>
+    {% endif %}
+    <a class="btn secondary" href="{% url 's_progress' pk=disc.pk %}">Мой прогресс</a>
+  </div>
+</div>
+
+{% if review %}
+  <div class="card">
+    <h2 style="margin-top:0;">Разбор ответов</h2>
+    <div class="table-wrap"><table>
+      <tr><th>Вопрос</th><th>Ваш ответ</th><th>Правильный ответ</th><th>Балл</th><th>Комментарий / пояснение</th></tr>
+      {% for r in review %}
+        <tr>
+          <td>{{ r.q.text|truncatechars:80 }}<br><span class="muted">{{ r.label }}</span></td>
+          <td>{{ r.given|truncatechars:120 }}</td>
+          <td>{{ r.correct|truncatechars:120 }}</td>
+          <td>{{ r.score|default_if_none:'—' }} / {{ r.q.points }}</td>
+          <td>{{ r.comment }}{% if r.explanation %}<br><span class="muted">{{ r.explanation }}</span>{% endif %}</td>
+        </tr>
+      {% endfor %}
+    </table></div>
+  </div>
+{% elif attempt.status == 'finished' %}
+  <p class="muted">Показ правильных ответов для этого материала отключён преподавателем.</p>
+{% endif %}
+{% endblock %}

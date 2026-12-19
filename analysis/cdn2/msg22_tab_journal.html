@@ -1,0 +1,34 @@
+
+{% extends 'teacher/discipline_base.html' %}
+{% block tab_content %}
+<div class="spread">
+  <h2 style="margin:0;">Журнал оценок</h2>
+  {% if jd %}
+    <div class="row">
+      <a class="btn small secondary" href="{% url 't_journal_export' pk=disc.pk fmt='xlsx' %}">Экспорт XLSX</a>
+      <a class="btn small secondary" href="{% url 't_journal_export' pk=disc.pk fmt='csv' %}">Экспорт CSV</a>
+    </div>
+  {% endif %}
+</div>
+{% if jd %}
+  <p class="muted">Версия: {{ jd.version.academic_year }}, сем. {{ jd.version.semester }}. В зачёт идёт лучшая завершённая попытка (TEST-7).</p>
+  <div class="table-wrap"><table>
+    <tr><th>Студент</th>{% for a in jd.assessments %}<th>{{ a.title }}<br><span class="muted">{{ a.get_kind_display }}</span></th>{% endfor %}<th>Средний %</th></tr>
+    {% for row in jd.rows %}
+      <tr>
+        <td>{{ row.student.display_name }}</td>
+        {% for c in row.cells %}
+          <td>{% if c.percent != None %}{{ c.percent }}% <span class="badge ok">{{ c.grade }}</span><br><span class="muted">попыток: {{ c.count }}</span>
+              {% elif c.pending %}<span class="badge warn">ожидает проверки</span>
+              {% else %}<span class="muted">—</span>{% endif %}</td>
+        {% endfor %}
+        <td>{% if row.avg != None %}<b>{{ row.avg }}%</b>{% else %}—{% endif %}</td>
+      </tr>
+    {% empty %}<tr><td colspan="10" class="muted">Студентов пока нет.</td></tr>{% endfor %}
+  </table></div>
+  <h3>Статистика по материалам</h3>
+  <ul class="clean">
+    {% for a in jd.assessments %}<li><a href="{% url 't_stats' aid=a.pk %}">{{ a.title }}</a> <span class="muted">— средний балл, проходимость, сложность вопросов</span></li>{% endfor %}
+  </ul>
+{% else %}<p class="muted">Нет версии УМК.</p>{% endif %}
+{% endblock %}

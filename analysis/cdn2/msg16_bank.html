@@ -1,0 +1,31 @@
+
+{% extends 'base.html' %}
+{% block title %}Банк вопросов — {{ disc.title }}{% endblock %}
+{% block content %}
+<div class="spread">
+  <h1>Банк вопросов</h1>
+  <div class="row">
+    <a class="btn small secondary" href="{% url 't_import_template' vid=v.pk %}">Шаблон XLSX</a>
+    <a class="btn small secondary" href="{% url 't_import' vid=v.pk %}">Импорт XLSX/CSV</a>
+    <a class="btn" href="{% url 't_question_new' vid=v.pk %}">+ Вопрос</a>
+  </div>
+</div>
+<p class="muted"><a href="{% url 't_assessments' pk=disc.pk %}">← {{ disc.title }}</a> · версия {{ v.academic_year }}, сем. {{ v.semester }}</p>
+<div class="table-wrap"><table>
+  <tr><th>ID</th><th>Тип</th><th>Текст</th><th>Баллы</th><th>Компетенция</th><th>Проверка</th><th></th></tr>
+  {% for q in questions %}
+    <tr>
+      <td>{{ q.pk }}</td><td>{{ q.get_qtype_display }}</td>
+      <td>{{ q.text|truncatechars:90 }}</td><td>{{ q.points }}</td>
+      <td>{{ q.competency.code|default:'—' }}</td>
+      <td>{% if q.qtype == 'essay' %}{{ q.get_essay_mode_display }}{% else %}авто{% endif %}</td>
+      <td class="row">
+        <a class="btn small secondary" href="{% url 't_question_edit' qid=q.pk %}">Изм.</a>
+        <form method="post" action="{% url 't_question_delete' qid=q.pk %}" class="inline" data-confirm="Удалить вопрос из банка?">{% csrf_token %}
+          <button class="btn small danger" type="submit">×</button>
+        </form>
+      </td>
+    </tr>
+  {% empty %}<tr><td colspan="7" class="muted">Банк пуст. Создайте вопросы вручную или импортируйте из XLSX/CSV.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

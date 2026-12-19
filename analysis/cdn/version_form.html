@@ -1,0 +1,14 @@
+
+{% extends 'base.html' %}
+{% block title %}Параметры версии УМК{% endblock %}
+{% block content %}
+<h1>Параметры версии УМК</h1>
+<p class="muted">{{ disc.title }} · {{ v.get_status_display }}</p>
+<div class="card">
+  <form method="post">{% csrf_token %}
+    {% include 'partials/form.html' with form=form %}
+    <button class="btn" type="submit">Сохранить</button>
+    <a class="btn secondary" href="{% url 't_disc' pk=disc.pk %}">Отмена</a>
+  </form>
+</div>
+{% endblock %}

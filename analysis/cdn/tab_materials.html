@@ -1,0 +1,27 @@
+
+{% extends 'teacher/discipline_base.html' %}
+{% block tab_content %}
+<div class="spread">
+  <h2 style="margin:0;">Учебно-методические материалы</h2>
+  <a class="btn" href="{% url 't_material_new' pk=disc.pk %}">+ Материал</a>
+</div>
+<p class="muted">Файлы (PDF, DOCX, PPTX, XLSX, ZIP… до 50 МБ) или внешние ссылки. PDF студенты смотрят прямо в браузере (MAT).</p>
+<div class="table-wrap"><table>
+  <tr><th>#</th><th>Название</th><th>Вид</th><th>Тема</th><th>Контент</th><th></th></tr>
+  {% for m in materials %}
+    <tr>
+      <td>{{ m.order }}</td>
+      <td>{{ m.title }}<br><span class="muted">{{ m.description|truncatechars:80 }}</span></td>
+      <td>{{ m.get_kind_display }}</td><td>{{ m.topic|default:'—' }}</td>
+      <td>{% if m.file %}<a href="{% url 'f_material' pk=m.pk %}" target="_blank">файл{% if m.is_pdf %} (PDF){% endif %}</a>{% endif %}
+          {% if m.url %}<a href="{{ m.url }}" target="_blank" rel="noopener">ссылка</a>{% endif %}</td>
+      <td class="row">
+        <a class="btn small secondary" href="{% url 't_material_edit' pk=disc.pk mid=m.pk %}">Изм.</a>
+        <form method="post" action="{% url 't_material_delete' pk=disc.pk mid=m.pk %}" class="inline" data-confirm="Удалить материал?">{% csrf_token %}
+          <button class="btn small danger" type="submit">×</button>
+        </form>
+      </td>
+    </tr>
+  {% empty %}<tr><td colspan="6" class="muted">Материалов пока нет.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

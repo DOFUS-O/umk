@@ -1,0 +1,19 @@
+
+{% extends 'base.html' %}
+{% block title %}Проверка работ — УМК{% endblock %}
+{% block content %}
+<h1>Очередь проверки работ</h1>
+<p class="muted">Попытки с развёрнутыми ответами (эссе), ожидающими ручной проверки преподавателем (TEST-6).</p>
+<div class="table-wrap"><table>
+  <tr><th>Студент</th><th>Дисциплина</th><th>Материал</th><th>Отправлено</th><th></th></tr>
+  {% for at in attempts %}
+    <tr>
+      <td>{{ at.student.display_name }}</td>
+      <td>{{ at.assessment.version.discipline.title }}</td>
+      <td>{{ at.assessment.title }}</td>
+      <td>{{ at.started_at|date:'d.m.Y H:i' }}</td>
+      <td><a class="btn small" href="{% url 't_review_attempt' attempt_id=at.pk %}">Проверить</a></td>
+    </tr>
+  {% empty %}<tr><td colspan="5" class="muted">Очередь пуста — все работы проверены.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

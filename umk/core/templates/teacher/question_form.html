@@ -1,0 +1,50 @@
+
+{% extends 'base.html' %}
+{% block title %}Вопрос — {{ disc.title }}{% endblock %}
+{% block content %}
+<h1>{% if q %}Редактирование вопроса{% else %}Новый вопрос{% endif %}</h1>
+<p class="muted"><a href="{% url 't_bank' vid=v.pk %}">← Банк вопросов</a> · {{ disc.title }}</p>
+<div class="card">
+  <form method="post">{% csrf_token %}
+    {% if form.non_field_errors %}<div class="msg error">{{ form.non_field_errors }}</div>{% endif %}
+    {% include 'partials/field.html' with field=form.qtype %}
+    {% include 'partials/field.html' with field=form.text %}
+    {% include 'partials/field.html' with field=form.points %}
+    {% include 'partials/field.html' with field=form.competency %}
+
+    <div class="qblock" data-types="single multiple">
+      {% include 'partials/field.html' with field=form.options_text %}
+    </div>
+    <div class="qblock" data-types="single">
+      {% include 'partials/field.html' with field=form.correct_single %}
+    </div>
+    <div class="qblock" data-types="multiple">
+      {% include 'partials/field.html' with field=form.correct_multiple %}
+    </div>
+    <div class="qblock" data-types="tf">
+      {% include 'partials/field.html' with field=form.tf_correct %}
+    </div>
+    <div class="qblock" data-types="short">
+      {% include 'partials/field.html' with field=form.references %}
+    </div>
+    <div class="qblock" data-types="numeric">
+      {% include 'partials/field.html' with field=form.numeric_value %}
+      {% include 'partials/field.html' with field=form.numeric_tolerance %}
+    </div>
+    <div class="qblock" data-types="matching">
+      {% include 'partials/field.html' with field=form.pairs_text %}
+    </div>
+    <div class="qblock" data-types="ordering">
+      {% include 'partials/field.html' with field=form.ordering_text %}
+    </div>
+    <div class="qblock" data-types="essay">
+      {% include 'partials/field.html' with field=form.essay_mode %}
+      {% include 'partials/field.html' with field=form.keywords %}
+      {% include 'partials/field.html' with field=form.essay_reference %}
+    </div>
+
+    {% include 'partials/field.html' with field=form.explanation %}
+    <button class="btn" type="submit">Сохранить вопрос</button>
+  </form>
+</div>
+{% endblock %}

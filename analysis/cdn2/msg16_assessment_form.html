@@ -1,0 +1,58 @@
+
+{% extends 'base.html' %}
+{% block title %}Оценочный материал — {{ disc.title }}{% endblock %}
+{% block content %}
+<h1>{% if a %}{{ a.title }}{% else %}Новый тест / практика{% endif %}</h1>
+<p class="muted"><a href="{% url 't_assessments' pk=disc.pk %}">← {{ disc.title }}</a></p>
+<div class="card">
+  <h2 style="margin-top:0;">Настройки</h2>
+  <form method="post">{% csrf_token %}
+    {% include 'partials/form.html' with form=form %}
+    <button class="btn" type="submit">Сохранить</button>
+  </form>
+</div>
+
+{% if a %}
+<div class="card">
+  <div class="spread">
+    <h2 style="margin:0;">Состав вопросов ({{ composition|length }})</h2>
+    <a class="btn small" href="{% url 't_question_new' vid=a.version_id %}?assessment={{ a.pk }}">+ Новый вопрос</a>
+  </div>
+  <div class="table-wrap"><table>
+    <tr><th>#</th><th>Вопрос</th><th>Тип</th><th>Баллы</th><th>Порядок</th><th></th></tr>
+    {% for link in composition %}
+      <tr>
+        <td>{{ forloop.counter }}</td>
+        <td>{{ link.question.text|truncatechars:90 }}</td>
+        <td>{{ link.question.get_qtype_display }}</td>
+        <td>{{ link.question.points }}</td>
+        <td class="row">
+          <form method="post" action="{% url 't_aq_move' aid=a.pk qid=link.question_id direction='up' %}" class="inline">{% csrf_token %}<button class="btn small secondary">↑</button></form>
+          <form method="post" action="{% url 't_aq_move' aid=a.pk qid=link.question_id direction='down' %}" class="inline">{% csrf_token %}<button class="btn small secondary">↓</button></form>
+        </td>
+        <td>
+          <form method="post" action="{% url 't_aq_remove' aid=a.pk qid=link.question_id %}" class="inline">{% csrf_token %}
+            <button class="btn small danger">убрать</button>
+          </form>
+        </td>
+      </tr>
+    {% empty %}<tr><td colspan="6" class="muted">Вопросов нет — добавьте новые или выберите из банка.</td></tr>{% endfor %}
+  </table></div>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0;">Добавить из банка вопросов</h2>
+  {% if bank %}
+    <form method="post" action="{% url 't_aq_pick' aid=a.pk %}">{% csrf_token %}
+      <ul class="clean">
+        {% for q in bank %}
+          <li><label style="font-weight:400;"><input type="checkbox" name="qids" value="{{ q.pk }}">
+            [{{ q.get_qtype_display }}] {{ q.text|truncatechars:100 }} <span class="muted">({{ q.points }} б.)</span></label></li>
+        {% endfor %}
+      </ul>
+      <button class="btn small" type="submit">Добавить выбранные</button>
+    </form>
+  {% else %}<p class="muted">В банке нет свободных вопросов. <a href="{% url 't_bank' vid=a.version_id %}">Открыть банк</a></p>{% endif %}
+</div>
+{% endif %}
+{% endblock %}
