@@ -10,6 +10,8 @@
     python installer.py --port 8080
     python installer.py --smoke    установиться, поднять сервер, прогнать 34 проверки, остановить
     python installer.py --reset    удалить db.sqlite3 и media/ перед запуском
+    python installer.py --host 0.0.0.0   открыть сервер для локальной сети
+                                   (по умолчанию привязка только к 127.0.0.1)
 """
 import os
 import subprocess
@@ -50,6 +52,19 @@ def run(cmd, cwd=PROJ, shell=False):
     else:
         print('   $ ' + cmd)
     return subprocess.run(cmd, cwd=cwd, shell=shell)
+
+
+def server_bind(port):
+    """SEC-NET: адрес привязки сервера разработки.
+
+    По умолчанию — только localhost (127.0.0.1): к УМК не имеют доступа другие
+    машины локальной сети. Чтобы открыть доступ коллегам по сети, запустите:
+        installer.py --host 0.0.0.0          (или конкретный IP: --host 10.0.0.5)
+    и добавьте этот хост/IP в ALLOWED_HOSTS (env или .env), иначе Django
+    будет отклонять запросы по чужому Host.
+    """
+    host = arg('--host') or os.environ.get('UMK_BIND', '127.0.0.1')
+    return '%s:%s' % (host, port)
 
 
 def fail(msg):
@@ -182,7 +197,7 @@ def wait_up(vp, port, timeout=40):
 def smoke(vp, port):
     print('\n=== Проверка приёмочного сценария (34 проверки) ===')
     flags = 0x08000000 if os.name == 'nt' else 0  # CREATE_NO_WINDOW
-    srv = subprocess.Popen([vp, 'manage.py', 'runserver', '0.0.0.0:%s' % port, '--noreload'],
+    srv = subprocess.Popen([vp, 'manage.py', 'runserver', server_bind(port), '--noreload'],
                            cwd=PROJ, creationflags=flags,
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
@@ -229,7 +244,7 @@ def main():
     if port_busy(port):
         fail('Порт %s уже занят другим сервером. Закройте его или запустите: '
              'installer.py --port 8080' % port)
-    cmd = [vp, 'manage.py', 'runserver', '0.0.0.0:' + port, '--noreload']
+    cmd = [vp, 'manage.py', 'runserver', server_bind(port), '--noreload']
     try:                      # os.execv на Windows плохо переносит пробелы в пути -> subprocess
         subprocess.run(cmd, cwd=PROJ)
     except KeyboardInterrupt:

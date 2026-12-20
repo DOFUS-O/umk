@@ -8,7 +8,7 @@
     {% include 'partials/form.html' with form=form %}
     <button class="btn" type="submit">Войти</button>
   </form>
-  <p class="muted" style="margin-top:14px;">Студент? <a href="{% url 'register' %}">Зарегистрируйтесь</a> и введите код приглашения дисциплины.</p>
+  {% if allow_self_registration %}<p class="muted" style="margin-top:14px;">Студент? <a href="{% url 'register' %}">Зарегистрируйтесь</a> и введите код приглашения дисциплины.</p>{% endif %}
   <p class="muted">Демо-доступы: преподаватель <span class="code">teacher / teacher123</span>, студент <span class="code">student1 / student123</span></p>
 </div>
 {% endblock %}

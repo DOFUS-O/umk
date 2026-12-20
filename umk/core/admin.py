@@ -13,7 +13,8 @@ admin.site.site_title = 'УМК'
 class CustomUserAdmin(UserAdmin):
     list_display = ['username', 'full_name', 'role', 'is_active']
     list_filter = ['role']
-    fieldsets = UserAdmin.fieldsets + (('УМК', {'fields': ('role', 'full_name')}),)
+    # SEC-REG: invite_code — код приглашения для закрытой саморегистрации студентов
+    fieldsets = UserAdmin.fieldsets + (('УМК', {'fields': ('role', 'full_name', 'invite_code')}),)
 
 
 @admin.register(NormEntry)

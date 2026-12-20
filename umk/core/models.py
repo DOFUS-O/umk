@@ -14,6 +14,10 @@ class User(AbstractUser):
     ROLE_CHOICES = [(TEACHER, 'Преподаватель'), (STUDENT, 'Студент')]
     role = models.CharField('Роль', max_length=10, choices=ROLE_CHOICES, default=STUDENT)
     full_name = models.CharField('ФИО', max_length=200, blank=True)
+    # SEC-REG: код приглашения для саморегистрации студента в закрытом режиме.
+    # Выдаётся администратором (см. /admin/ или manage.py gen_invite). Пусто = не задан.
+    invite_code = models.CharField('Код приглашения (регистрация)', max_length=32,
+                                   blank=True, db_index=True)
 
     @property
     def is_teacher(self):
