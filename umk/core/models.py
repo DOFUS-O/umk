@@ -110,6 +110,9 @@ class Discipline(models.Model):
         verbose_name = 'Дисциплина'
         verbose_name_plural = 'Дисциплины'
         ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['owner', 'deleted_at'], name='idx_disc_owner_alive'),
+        ]
 
     def __str__(self):
         return self.title
@@ -178,6 +181,9 @@ class UMKVersion(models.Model):
             models.UniqueConstraint(fields=['discipline'], condition=models.Q(status='published'),
                                     name='uniq_one_published_per_discipline'),
         ]
+        indexes = [
+            models.Index(fields=['discipline', 'status'], name='idx_version_disc_status'),
+        ]
 
     def __str__(self):
         return f'{self.discipline.title} · {self.academic_year}, сем. {self.semester}'
@@ -218,7 +224,9 @@ class Enrollment(models.Model):
     joined_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        unique_together = [('student', 'discipline')]
+        constraints = [
+            models.UniqueConstraint(fields=['student', 'discipline'], name='uniq_enrollment'),
+        ]
         verbose_name = 'Зачисление'
         verbose_name_plural = 'Зачисления'
 
@@ -301,6 +309,9 @@ class Material(models.Model):
         verbose_name = 'Учебный материал'
         verbose_name_plural = 'Учебные материалы'
         ordering = ['order', 'id']
+        indexes = [
+            models.Index(fields=['version', 'order'], name='idx_material_version_order'),
+        ]
 
     def __str__(self):
         return self.title
@@ -351,6 +362,10 @@ class Question(models.Model):
         verbose_name = 'Вопрос'
         verbose_name_plural = 'Банк вопросов'
         ordering = ['id']
+        indexes = [
+            models.Index(fields=['version'], name='idx_question_version'),
+            models.Index(fields=['version', 'qtype'], name='idx_question_version_type'),
+        ]
 
     def __str__(self):
         return f'[{QT_LABELS[self.qtype]}] {self.text[:60]}'
@@ -380,6 +395,9 @@ class Assessment(models.Model):
         verbose_name = 'Оценочный материал'
         verbose_name_plural = 'Тесты и практики'
         ordering = ['id']
+        indexes = [
+            models.Index(fields=['version', 'is_open'], name='idx_assess_version_open'),
+        ]
 
     def __str__(self):
         return self.title
@@ -397,7 +415,9 @@ class AssessmentQuestion(models.Model):
     order = models.PositiveIntegerField('Порядок', default=0)
 
     class Meta:
-        unique_together = [('assessment', 'question')]
+        constraints = [
+            models.UniqueConstraint(fields=['assessment', 'question'], name='uniq_assessment_question'),
+        ]
         ordering = ['order', 'id']
 
 
@@ -445,6 +465,18 @@ class Attempt(models.Model):
         verbose_name = 'Попытка'
         verbose_name_plural = 'Попытки'
         ordering = ['-started_at']
+        constraints = [
+            # Одна незавершённая попытка на связку студент+тест (защита от двойного старта)
+            models.UniqueConstraint(fields=['student', 'assessment'],
+                                    condition=models.Q(status='in_progress'),
+                                    name='uniq_inprogress_attempt'),
+        ]
+        indexes = [
+            # Журнал/статистика: попытки студента, попытки теста, проверка лимита попыток
+            models.Index(fields=['student', 'assessment'], name='idx_attempt_student_assess'),
+            models.Index(fields=['assessment', 'status'], name='idx_attempt_assess_status'),
+            models.Index(fields=['version', 'student'], name='idx_attempt_version_student'),
+        ]
 
     def is_expired(self):
         return bool(self.deadline) and timezone.now() >= self.deadline
@@ -464,7 +496,13 @@ class AttemptAnswer(models.Model):
     comment = models.TextField('Комментарий преподавателя', blank=True)
 
     class Meta:
-        unique_together = [('attempt', 'question')]
+        constraints = [
+            models.UniqueConstraint(fields=['attempt', 'question'], name='uniq_attempt_question'),
+        ]
+        indexes = [
+            # Проверка эссе: ответы, ожидающие ручной оценки
+            models.Index(fields=['attempt', 'manual_score'], name='idx_answer_attempt_manual'),
+        ]
 
     def final_score(self):
         if self.question.needs_manual_review():
