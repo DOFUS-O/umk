@@ -2,6 +2,7 @@
 """Движок оценивания: вариант, автопроверка, завершение попытки (TEST-1…TEST-7)."""
 import random
 
+from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from ..models import Attempt, AttemptAnswer
@@ -75,13 +76,23 @@ def build_paper(assessment):
 
 
 def start_attempt(student, assessment):
-    attempt = Attempt.objects.create(
-        student=student, assessment=assessment, version=assessment.version,
-        paper=build_paper(assessment),
-        deadline=(timezone.now() + timezone.timedelta(minutes=assessment.time_limit_min)
-                  if assessment.time_limit_min else None),
-        max_points=assessment.max_points(),
-    )
+    # Уникальный частичный индекс uniq_inprogress_attempt (уровень БД) гарантирует,
+    # что при гонке двух параллельных стартов победит только одна попытка.
+    try:
+        with transaction.atomic():
+            attempt = Attempt.objects.create(
+                student=student, assessment=assessment, version=assessment.version,
+                paper=build_paper(assessment),
+                deadline=(timezone.now() + timezone.timedelta(minutes=assessment.time_limit_min)
+                          if assessment.time_limit_min else None),
+                max_points=assessment.max_points(),
+            )
+    except IntegrityError:
+        attempt = (Attempt.objects
+                   .filter(student=student, assessment=assessment, status=Attempt.IN_PROGRESS)
+                   .first())
+        if attempt is None:
+            raise
     return attempt
 
 
