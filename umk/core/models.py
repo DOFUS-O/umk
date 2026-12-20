@@ -48,6 +48,7 @@ class NormEntry(models.Model):
     h_control = models.PositiveIntegerField('Контроль', default=0)
     basis = models.CharField('Основание нормы', max_length=300, blank=True)
     is_preset = models.BooleanField('Предзаданная', default=False)
+    is_archived = models.BooleanField('В архиве', default=False)
 
     class Meta:
         verbose_name = 'Норма трудоёмкости'

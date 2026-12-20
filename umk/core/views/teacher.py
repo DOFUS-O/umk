@@ -144,7 +144,7 @@ def disc_umk(request, pk):
     rpd = getattr(v, 'rpd', None) if v else None
     return render(request, 'teacher/tab_umk.html', _ctx(
         disc, 'umk', rpd=rpd, versions=disc.versions.all(),
-        norms=NormEntry.objects.all(), hours_warning=norms.min_hours_warning(rpd.program_type, rpd.total_hours) if rpd else None))
+        norms=NormEntry.objects.filter(is_archived=False), hours_warning=norms.min_hours_warning(rpd.program_type, rpd.total_hours) if rpd else None))
 
 
 @teacher_required
@@ -249,7 +249,10 @@ def calculator(request, pk):
 
 @teacher_required
 def norms_list(request):
-    return render(request, 'teacher/norms.html', {'entries': NormEntry.objects.all()})
+    return render(request, 'teacher/norms.html', {
+        'entries': NormEntry.objects.filter(is_archived=False),
+        'archived': NormEntry.objects.filter(is_archived=True),
+    })
 
 
 @teacher_required
@@ -261,6 +264,29 @@ def norm_edit(request, pk=None):
         messages.success(request, 'Запись справочника сохранена')
         return redirect('t_norms')
     return render(request, 'teacher/norm_form.html', {'form': form, 'entry': entry})
+
+
+@teacher_required
+@require_POST
+def norm_archive(request, pk):
+    """Архивирование записи справочника: запись скрывается из основного списка,
+    но сохраняется и может быть возвращена обратно."""
+    entry = get_object_or_404(NormEntry, pk=pk)
+    entry.is_archived = True
+    entry.save(update_fields=['is_archived'])
+    messages.success(request, f'Запись «{entry.name}» помещена в архив. Её можно вернуть из блока «Архив».')
+    return redirect('t_norms')
+
+
+@teacher_required
+@require_POST
+def norm_unarchive(request, pk):
+    """Возврат записи из архива в основной список справочника."""
+    entry = get_object_or_404(NormEntry, pk=pk)
+    entry.is_archived = False
+    entry.save(update_fields=['is_archived'])
+    messages.success(request, f'Запись «{entry.name}» возвращена в список справочника.')
+    return redirect('t_norms')
 
 
 @teacher_required
