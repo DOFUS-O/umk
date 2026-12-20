@@ -5,6 +5,8 @@ import json
 from django.contrib import messages
 from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import get_object_or_404, render, redirect
+from django.db import transaction
+from django.db.utils import IntegrityError
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
@@ -21,7 +23,8 @@ TABS = [('umk', 'УМК и РПД'), ('materials', 'Материалы'), ('asse
 
 
 def _disc(request, pk):
-    return get_object_or_404(Discipline, pk=pk, owner=request.user)
+    # DISC-6: дисциплины в корзине недоступны (404) до восстановления
+    return get_object_or_404(Discipline.objects.alive(), pk=pk, owner=request.user)
 
 
 def _version(request, vid):
@@ -43,11 +46,13 @@ def _ctx(disc, tab, **extra):
 
 @teacher_required
 def dashboard(request):
-    discs = Discipline.objects.filter(owner=request.user)
+    discs = Discipline.objects.alive().filter(owner=request.user)
+    trash = Discipline.objects.trash().filter(owner=request.user)
     pending = Attempt.objects.filter(status=Attempt.PENDING,
                                      assessment__version__discipline__owner=request.user).count()
     return render(request, 'teacher/dashboard.html',
-                  {'discs': discs, 'pending': pending, 'norms_count': NormEntry.objects.count()})
+                  {'discs': discs, 'trash': trash, 'pending': pending,
+                   'norms_count': NormEntry.objects.count()})
 
 
 @teacher_required
@@ -78,14 +83,57 @@ def disc_edit(request, pk):
 @teacher_required
 @require_POST
 def disc_delete(request, pk):
+    """DISC-6: удаление только через корзину с подтверждением вводом названия.
+
+    Мгновенное физическое удаление опасно (случайный клик каскадно стирает
+    версии, тесты и результаты). Дисциплина с результатами студентов
+    дополнительно помечается архивной; полное удаление возможно лишь из
+    корзины на дашборде (также с вводом названия).
+    """
     disc = _disc(request, pk)
-    if disc.has_results():
-        disc.is_archived = True
-        disc.save(update_fields=['is_archived'])
-        messages.warning(request, 'Есть результаты студентов — дисциплина архивирована, данные сохранены (DISC-6).')
+    confirm = (request.POST.get('confirm_title') or '').strip()
+    if confirm != disc.title.strip():
+        messages.error(request, 'Для удаления введите точное название дисциплины — '
+                                'изменения не сохранены (DISC-6).')
+        return redirect('t_disc', pk=disc.pk)
+    with transaction.atomic():
+        if disc.has_results():
+            disc.is_archived = True
+            disc.save(update_fields=['is_archived'])
+        disc.soft_delete()
+    messages.success(request, f'Дисциплина «{disc.title}» помещена в корзину. '
+                              'Восстановить или удалить безвозвратно можно на главной странице.')
+    return redirect('t_dashboard')
+
+
+@teacher_required
+@require_POST
+def disc_restore(request, pk):
+    disc = get_object_or_404(Discipline, pk=pk, owner=request.user)
+    if not disc.deleted_at:
+        messages.info(request, 'Дисциплина уже восстановлена')
     else:
-        disc.delete()
-        messages.success(request, 'Дисциплина удалена')
+        disc.restore()
+        messages.success(request, f'Дисциплина «{disc.title}» восстановлена из корзины, '
+                                  'код приглашения перегенерирован')
+    return redirect('t_dashboard')
+
+
+@teacher_required
+@require_POST
+def disc_purge(request, pk):
+    """Безвозвратное удаление — только из корзины и только с вводом названия."""
+    disc = get_object_or_404(Discipline, pk=pk, owner=request.user)
+    if not disc.deleted_at:
+        messages.error(request, 'Сначала поместите дисциплину в корзину')
+        return redirect('t_dashboard')
+    confirm = (request.POST.get('confirm_title') or '').strip()
+    if confirm != disc.title.strip():
+        messages.error(request, 'Для безвозвратного удаления введите точное название дисциплины.')
+        return redirect('t_dashboard')
+    title = disc.title
+    disc.purge()
+    messages.success(request, f'Дисциплина «{title}» удалена безвозвратно вместе со всеми данными')
     return redirect('t_dashboard')
 
 
@@ -124,7 +172,13 @@ def version_edit(request, vid):
 @require_POST
 def version_publish(request, vid):
     v = _version(request, vid)
-    v.publish()
+    try:
+        v.publish()
+    except IntegrityError:
+        # Параллельная публикация другой версии: транзакция откатана целиком,
+        # состояние «две опубликованные версии» не возникло (DISC-3).
+        messages.error(request, 'Конфликт публикации: другая версия была опубликована одновременно. Повторите действие.')
+        return redirect('t_disc', pk=v.discipline_id)
     messages.success(request, 'Версия опубликована. Прежняя опубликованная версия переведена в архив (DISC-3).')
     return redirect('t_disc', pk=v.discipline_id)
 

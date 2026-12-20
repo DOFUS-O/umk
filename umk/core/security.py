@@ -11,6 +11,9 @@ import json
 
 import bleach
 import filetype
+from django import forms
+from django.conf import settings
+from django.utils import timezone
 
 # --- SEC-SIZE: лимиты длин текстовых полей (символы) -----------------------
 MAX_TEXT_LEN = 10_000          # Question.text, FOSItem.text, AttemptAnswer.answer и т.п.
@@ -133,3 +136,65 @@ def answer_within_limits(answer) -> bool:
         return len(json.dumps(answer, ensure_ascii=False)) <= MAX_ANSWER_JSON_BYTES
     except (TypeError, ValueError):
         return False
+
+
+# --- INT-2: оптимистичная блокировка ----------------------------------------
+class OptimisticLockMixin:
+    """Защита от перезаписи параллельных правок («lost update»).
+
+    В форму добавляется скрытое поле `_lock` — сериализованный `updated_at`
+    записи на момент открытия формы. При сохранении выполняется условный UPDATE
+    (`filter(pk=..., updated_at=<полученное>).update(...)`): если другая сессия
+    уже изменила запись, затронутых строк нет — форма возвращает ошибку, и
+    пользователь видит актуальную версию вместо молчаливой перезаписи.
+    Требуется модель с полем `updated_at`.
+    """
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance is not None and self.instance.pk:
+            stamp = getattr(self.instance, 'updated_at', None)
+            initial = int(stamp.timestamp() * 1_000_000) if stamp else ''
+        else:
+            initial = ''
+        self.fields['_lock'] = forms.CharField(required=False, widget=forms.HiddenInput(),
+                                               initial=initial)
+
+    def clean__lock(self):
+        raw = self.cleaned_data.get('_lock') or ''
+        try:
+            return int(raw)
+        except ValueError:
+            return None
+
+    def _conflict_error(self):
+        model_name = getattr(self._meta.model._meta, 'verbose_name', 'запись')
+        raise forms.ValidationError(
+            f'{str(model_name).capitalize()} была изменена в другой сессии. Сохранение отменено, '
+            f'чтобы не перезаписать чужие правки. Обновите страницу и повторите изменения (INT-2).'
+        )
+
+    def _stamp_to_dt(self, micro):
+        from datetime import datetime, timezone as tz
+        dt = datetime.fromtimestamp(micro / 1_000_000, tz=tz.utc)
+        return timezone.localtime(dt) if settings.USE_TZ else dt
+
+    def save(self, commit=True):
+        instance = super().save(commit=False)
+        if not commit or not instance.pk:
+            return instance
+        new_stamp = timezone.now()
+        fields = [f.name for f in instance._meta.concrete_fields
+                  if f.attname not in ('id', 'updated_at')]
+        values = {f: getattr(instance, f) for f in fields}
+        values['updated_at'] = new_stamp
+        qs = type(instance)._default_manager.filter(pk=instance.pk)
+        lock = self.cleaned_data.get('_lock')
+        if lock is not None:
+            # Условие «никто не трогал запись с момента открытия формы»:
+            # если UPDATE не затронул ни одной строки — был параллельный редактор.
+            qs = qs.filter(updated_at=self._stamp_to_dt(lock))
+        if qs.update(**values) == 0:
+            self._conflict_error()
+        instance.updated_at = new_stamp
+        return instance

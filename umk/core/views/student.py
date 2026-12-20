@@ -22,7 +22,8 @@ def _ratelimited(request):
 
 
 def _enrolled_disc(request, pk):
-    disc = get_object_or_404(Discipline, pk=pk, is_archived=False)
+    # DISC-6: удалённые (корзина) и архивные дисциплины студенту недоступны
+    disc = get_object_or_404(Discipline.objects.alive(), pk=pk, is_archived=False)
     if not Enrollment.objects.filter(student=request.user, discipline=disc).exists():
         raise Http404('Вы не зачислены на эту дисциплину')
     return disc
@@ -58,7 +59,8 @@ def home(request):
 @require_POST
 def join(request):
     code = (request.POST.get('code') or '').strip().upper()
-    disc = Discipline.objects.filter(invite_code=code, is_archived=False).first()
+    # DISC-6: код удалённой дисциплины (в корзине) не принимает заявлений
+    disc = Discipline.objects.alive().filter(invite_code=code, is_archived=False).first()
     if not disc:
         messages.error(request, 'Дисциплина с таким кодом не найдена. Проверьте код у преподавателя.')
     else:

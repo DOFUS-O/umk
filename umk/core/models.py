@@ -3,7 +3,8 @@
 import secrets
 
 from django.contrib.auth.models import AbstractUser
-from django.db import models
+from django.core.exceptions import ValidationError
+from django.db import models, transaction
 from django.utils import timezone
 
 
@@ -61,11 +62,38 @@ class NormEntry(models.Model):
                     lab=self.h_lab, srs=self.h_srs, control=self.h_control)
 
 
+INVITE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'  # без похожих символов (0/O, 1/I)
+INVITE_LEN = 8
+
+
 def gen_invite_code():
-    return secrets.token_hex(4).upper()
+    """Генерирует уникальный код приглашения с проверкой коллизий в БД.
+
+    `secrets.choice` по стойкому алфавиту (36^8 ≈ 2.8·10^12 вариантов); перед
+    возвратом проверяется отсутствие кода в таблице — при коллизии генерация
+    повторяется. Поле invite_code имеет unique=True, поэтому гонка двух
+    одновременных генераций всё равно отсекается на уровне БД.
+    """
+    for _ in range(100):
+        code = ''.join(secrets.choice(INVITE_ALPHABET) for _ in range(INVITE_LEN))
+        if not Discipline.objects.filter(invite_code=code).exists():
+            return code
+    raise RuntimeError('Не удалось сгенерировать уникальный код приглашения')
+
+
+class DisciplineQuerySet(models.QuerySet):
+    """DISC-6: по умолчанию скрыты дисциплины, помещённые в корзину (deleted_at)."""
+
+    def alive(self):
+        return self.filter(deleted_at__isnull=True)
+
+    def trash(self):
+        return self.filter(deleted_at__isnull=False)
 
 
 class Discipline(models.Model):
+    objects = DisciplineQuerySet.as_manager()
+
     title = models.CharField('Название', max_length=200)
     code = models.CharField('Шифр', max_length=30, blank=True)
     department = models.CharField('Кафедра', max_length=200, blank=True)
@@ -74,7 +102,9 @@ class Discipline(models.Model):
                               verbose_name='Преподаватель')
     invite_code = models.CharField('Код приглашения', max_length=16, unique=True, default=gen_invite_code)
     is_archived = models.BooleanField('Архивная', default=False)
+    deleted_at = models.DateTimeField('Удалена (корзина)', blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField('Изменена', auto_now=True)
 
     class Meta:
         verbose_name = 'Дисциплина'
@@ -95,6 +125,30 @@ class Discipline(models.Model):
     def has_results(self):
         return Attempt.objects.filter(version__discipline=self).exists()
 
+    def soft_delete(self):
+        """DISC-6: помещение в корзину вместо немедленного удаления.
+
+        Код приглашения освобождается (иначе студент мог бы присоединиться к
+        удалённой дисциплине по старому коду). Для сохранения уникальности поля
+        invite_code (unique=True) используется служебное значение 'TRASH-<id>' —
+        оно никогда не совпадёт с пользовательским кодом из A-Z/2-9.
+        Полное удаление — только через purge() из корзины.
+        """
+        self.deleted_at = timezone.now()
+        self.save(update_fields=['deleted_at'])  # гарантируем наличие pk
+        self.invite_code = f'TRASH-{self.pk}'
+        self.save(update_fields=['invite_code'])
+
+    def restore(self):
+        """Восстановление из корзины с генерацией нового уникального кода."""
+        self.deleted_at = None
+        self.invite_code = gen_invite_code()
+        self.save(update_fields=['deleted_at', 'invite_code'])
+
+    def purge(self):
+        """Безвозвратное удаление (только из корзины, после подтверждения)."""
+        self.delete()
+
 
 class UMKVersion(models.Model):
     DRAFT = 'draft'
@@ -111,11 +165,19 @@ class UMKVersion(models.Model):
     t3 = models.PositiveSmallIntegerField('Порог «3», %', default=55)
     competencies = models.ManyToManyField('Competency', blank=True, verbose_name='Компетенции')
     created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField('Изменена', auto_now=True)
 
     class Meta:
         verbose_name = 'Версия УМК'
         verbose_name_plural = 'Версии УМК'
         ordering = ['-created_at']
+        constraints = [
+            # DISC-3: на уровне БД не более одной опубликованной версии на дисциплину.
+            # Даже при гонке двух одновременных публикаций вторая попытка получит
+            # IntegrityError (транзакция откатится целиком).
+            models.UniqueConstraint(fields=['discipline'], condition=models.Q(status='published'),
+                                    name='uniq_one_published_per_discipline'),
+        ]
 
     def __str__(self):
         return f'{self.discipline.title} · {self.academic_year}, сем. {self.semester}'
@@ -132,9 +194,22 @@ class UMKVersion(models.Model):
         return 2
 
     def publish(self):
-        self.discipline.versions.filter(status=self.PUBLISHED).update(status=self.ARCHIVED)
-        self.status = self.PUBLISHED
-        self.save(update_fields=['status'])
+        """DISC-3: атомарная публикация.
+
+        Архивирование прежней опубликованной версии и публикация новой выполняются
+        в одной транзакции с блокировкой строк версий дисциплины: при любом сбое
+        обе операции откатываются, и состояние «две опубликованные версии»
+        невозможно.
+        """
+        with transaction.atomic():
+            locked = list(UMKVersion.objects.select_for_update().filter(discipline_id=self.discipline_id))
+            self.discipline.versions.filter(status=self.PUBLISHED).exclude(pk=self.pk) \
+                .update(status=self.ARCHIVED)
+            dupes = [v for v in locked if v.status == self.PUBLISHED and v.pk != self.pk]
+            if dupes:  # страховка на случай рассинхронизации данных
+                UMKVersion.objects.filter(pk__in=[v.pk for v in dupes]).update(status=self.ARCHIVED)
+            self.status = self.PUBLISHED
+            self.save(update_fields=['status'])
 
 
 class Enrollment(models.Model):
@@ -169,6 +244,9 @@ CONTROL_FORMS = [('zachet', 'Зачёт'), ('zachet_ocenka', 'Зачёт с оц
 
 class RPD(models.Model):
     """Рабочая программа дисциплины: файл + структурированные поля (RPD, NORM)."""
+    CONFLICT_MSG = ('РПД была изменена в другой сессии (сохранение отменено, чтобы не '
+                    'перезаписать чужие правки). Обновите страницу и повторите изменения.')
+
     version = models.OneToOneField(UMKVersion, on_delete=models.CASCADE, related_name='rpd')
     file = models.FileField('Файл РПД', upload_to='rpd/', blank=True, null=True)
     file_updated = models.DateTimeField('Файл обновлён', blank=True, null=True)
@@ -185,6 +263,7 @@ class RPD(models.Model):
     h_srs = models.PositiveIntegerField('СРС', default=0)
     h_control = models.PositiveIntegerField('Контроль (аттестация)', default=0)
     control_form = models.CharField('Форма контроля', max_length=15, choices=CONTROL_FORMS, default='zachet')
+    updated_at = models.DateTimeField('Изменена', auto_now=True)  # оптимистичная блокировка (INT-2)
 
     class Meta:
         verbose_name = 'РПД'

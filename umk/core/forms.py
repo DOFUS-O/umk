@@ -6,7 +6,7 @@ from django.contrib.auth.forms import AuthenticationForm
 from .models import (User, Discipline, UMKVersion, NormEntry, RPD, Material, Question,
                      Assessment, FOSItem, Competency, QUESTION_TYPES, PROGRAM_TYPES)
 from .security import (MAX_TEXT_LEN, MAX_SHORT_LEN, validate_password_strength,
-                       validate_upload, sanitize_text)
+                       validate_upload, sanitize_text, OptimisticLockMixin)
 
 ALLOWED_EXT = {'pdf', 'doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx', 'txt', 'md', 'zip', 'png', 'jpg', 'jpeg'}
 
@@ -61,9 +61,22 @@ class DisciplineForm(forms.ModelForm):
     class Meta:
         model = Discipline
         fields = ['title', 'code', 'department', 'description']
+        widgets = {
+            # SEC-SIZE: лимиты длин на клиенте (серверная проверка — в clean_*)
+            'title': forms.TextInput(attrs={'maxlength': 200}),
+            'description': forms.Textarea(attrs={'rows': 3, 'maxlength': MAX_SHORT_LEN}),
+        }
+
+    def clean_title(self):
+        return sanitize_text(self.cleaned_data.get('title'), 200)
+
+    def clean_description(self):
+        return sanitize_text(self.cleaned_data.get('description'), MAX_SHORT_LEN)
 
 
-class VersionForm(forms.ModelForm):
+class VersionForm(OptimisticLockMixin, forms.ModelForm):
+    """INT-2: оптимистичная блокировка — два преподавателя не перезапишут друг друга."""
+
     class Meta:
         model = UMKVersion
         fields = ['academic_year', 'semester', 't5', 't4', 't3']
@@ -115,7 +128,8 @@ class CalculatorForm(forms.Form):
         return cd
 
 
-class RPDForm(HoursCleanMixin, forms.ModelForm):
+class RPDForm(OptimisticLockMixin, HoursCleanMixin, forms.ModelForm):
+    """INT-2: сохранение РПД отклоняется, если запись изменилась параллельно."""
     competencies = forms.ModelMultipleChoiceField(
         queryset=Competency.objects.all(), required=False, label='Компетенции',
         widget=forms.CheckboxSelectMultiple)
@@ -173,7 +187,9 @@ class MaterialForm(forms.ModelForm):
         return f
 
 
-class AssessmentForm(forms.ModelForm):
+class AssessmentForm(OptimisticLockMixin, forms.ModelForm):
+    """INT-2: настройки теста/практики защищены от параллельной перезаписи."""
+
     class Meta:
         model = Assessment
         fields = ['kind', 'title', 'description', 'time_limit_min', 'attempts_limit',
