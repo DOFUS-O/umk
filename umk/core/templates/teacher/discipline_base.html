@@ -6,8 +6,11 @@
   <h1>{{ disc.title }} {% if disc.is_archived %}<span class="badge gray">архив</span>{% endif %}</h1>
   <div class="row">
     <a class="btn small secondary" href="{% url 't_disc_edit' pk=disc.pk %}">Редактировать</a>
+    {# DISC-6: удаление только через корзину — требуется ввод точного названия #}
     <form method="post" action="{% url 't_disc_delete' pk=disc.pk %}" class="inline"
-          data-confirm="Удалить дисциплину? Если есть результаты студентов, она будет архивирована.">{% csrf_token %}
+          onsubmit="return confirmDeleteDisc(this, '{{ disc.title|escapejs }}');">{% csrf_token %}
+      <label class="muted">Удаление в корзину. Введите название дисциплины для подтверждения:</label>
+      <input type="text" name="confirm_title" placeholder="{{ disc.title }}" autocomplete="off">
       <button class="btn small danger" type="submit">Удалить / архивировать</button>
     </form>
   </div>

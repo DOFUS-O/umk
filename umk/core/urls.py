@@ -1,15 +1,28 @@
 # -*- coding: utf-8 -*-
 from django.contrib.auth import views as auth_views
 from django.urls import path
+from django_ratelimit.decorators import ratelimit
 
 from . import views as v
 from .forms import LoginForm
 
+
+def _ratelimited(request):
+    from django.http import HttpResponse
+    return HttpResponse(
+        'Слишком много попыток входа. Повторите через минуту (защита от подбора).', status=429)
+
+
+# SEC-LIMIT: защита /login/ от брутфорса — не более 5 POST-попыток в минуту на IP
+login_view = ratelimit(key='ip', rate='5/m', method=['POST'], block=True,
+                       on_limit=_ratelimited)(
+    auth_views.LoginView.as_view(template_name='auth/login.html',
+                                 authentication_form=LoginForm,
+                                 redirect_authenticated_user=True))
+
 urlpatterns = [
     path('', v.root, name='root'),
-    path('login/', auth_views.LoginView.as_view(template_name='auth/login.html',
-                                                authentication_form=LoginForm,
-                                                redirect_authenticated_user=True), name='login'),
+    path('login/', login_view, name='login'),
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
     path('register/', v.register, name='register'),
 
@@ -19,6 +32,8 @@ urlpatterns = [
     path('teacher/d/<int:pk>/', v.disc_umk, name='t_disc'),
     path('teacher/d/<int:pk>/edit/', v.disc_edit, name='t_disc_edit'),
     path('teacher/d/<int:pk>/delete/', v.disc_delete, name='t_disc_delete'),
+    path('teacher/d/<int:pk>/restore/', v.disc_restore, name='t_disc_restore'),
+    path('teacher/d/<int:pk>/purge/', v.disc_purge, name='t_disc_purge'),
     path('teacher/d/<int:pk>/versions/new/', v.version_new, name='t_version_new'),
     path('teacher/v/<int:vid>/edit/', v.version_edit, name='t_version_edit'),
     path('teacher/v/<int:vid>/publish/', v.version_publish, name='t_version_publish'),

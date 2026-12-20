@@ -27,4 +27,29 @@
     <div class="card"><p>Дисциплин пока нет. Создайте первую — часы можно заполнить из справочника норм ({{ norms_count }} записей) или калькулятором.</p></div>
   {% endfor %}
 </div>
+{% if trash %}
+{# DISC-6: корзина — восстановление и безвозвратное удаление с вводом названия #}
+<h2 style="margin-top:1.5em">Корзина</h2>
+{% for d in trash %}
+  <div class="card disc-card">
+    <div class="spread">
+      <h3>{{ d.title }}</h3>
+      <span class="badge gray">в корзине</span>
+    </div>
+    <p class="muted">Удалена {{ d.deleted_at|date:"d.m.Y H:i" }}</p>
+    <div class="row">
+      <form method="post" action="{% url 't_disc_restore' pk=d.pk %}" class="inline"
+            data-confirm="Восстановить дисциплину? Код приглашения будет перегенерирован.">{% csrf_token %}
+        <button class="btn small secondary" type="submit">Восстановить</button>
+      </form>
+      <form method="post" action="{% url 't_disc_purge' pk=d.pk %}" class="inline"
+            onsubmit="return confirmPurge(this, '{{ d.title|escapejs }}');">{% csrf_token %}
+        <label class="muted">Для безвозвратного удаления введите название:</label>
+        <input type="text" name="confirm_title" placeholder="{{ d.title }}" autocomplete="off">
+        <button class="btn small danger" type="submit">Удалить навсегда</button>
+      </form>
+    </div>
+  </div>
+{% endfor %}
+{% endif %}
 {% endblock %}
