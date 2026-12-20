@@ -5,7 +5,8 @@ Django-приложение по ТЗ версии 1.1 (34 проверки пр
 ## Быстрый старт
 
 ```bash
-./run_demo.sh          # venv → зависимости → миграции → демо-данные → сервер на 0.0.0.0:8000
+./run_demo.sh          # venv → зависимости → миграции → демо-данные → сервер на 127.0.0.1:8000
+                       # доступ из локальной сети: UMK_HOST=0.0.0.0 ./run_demo.sh
 ```
 
 или вручную:
@@ -15,7 +16,7 @@ cd umk
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt requests
 .venv/bin/python manage.py migrate
 .venv/bin/python manage.py seed_demo
-.venv/bin/python manage.py runserver 0.0.0.0:8000 --noreload
+.venv/bin/python manage.py runserver 127.0.0.1:8000 --noreload   # сеть: 0.0.0.0:8000
 ```
 
 Сервер: `http://localhost:8000` · админка: `/admin/`

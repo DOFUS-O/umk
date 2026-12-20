@@ -56,9 +56,21 @@ def env_list(name, default=None):
 
 
 # --- DEBUG ---------------------------------------------------------------------
-# Боевой режим включается одной переменной: UMK_ENV=production (или DEBUG=False)
+# Боевой режим включается одной переменной: UMK_ENV=production (или DEBUG=False).
+# UMK_ENV=production имеет безусловный приоритет: случайный/наследованный
+# DEBUG=True из окружения или .env не может «размонтировать» боевой режим
+# (иначе production-запуск тихо остаётся с DEBUG=True — дыра SEC-CFG).
 IS_PROD = env('UMK_ENV', '').strip().lower() == 'production'
-DEBUG = env_bool('DEBUG', not IS_PROD)
+if IS_PROD:
+    if env('DEBUG') and env_bool('DEBUG', False):
+        # Конфликт конфигурации игнорируем в безопасную сторону, но предупреждаем.
+        import warnings
+        warnings.warn('UMK_ENV=production: переменная окружения DEBUG=True '
+                      'проигнорирована (боевой режим всегда DEBUG=False).',
+                      RuntimeWarning)
+    DEBUG = False
+else:
+    DEBUG = env_bool('DEBUG', True)
 
 # --- SECRET_KEY ----------------------------------------------------------------
 if env('SECRET_KEY'):

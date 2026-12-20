@@ -69,7 +69,7 @@ python -m venv .venv
 .venv/bin/pip install -r requirements.txt requests          # Linux/macOS
 .venv/Scripts/python manage.py migrate                      # Windows
 .venv/Scripts/python manage.py seed_demo
-.venv/Scripts/python manage.py runserver 0.0.0.0:8000 --noreload
+.venv/Scripts/python manage.py runserver 127.0.0.1:8000 --noreload   # сеть: 0.0.0.0:8000
 ```
 
 Приёмка (сервер должен работать в другом окне):
