@@ -29,12 +29,45 @@ class StudentRegisterForm(forms.Form):
     password1 = forms.CharField(label='Пароль', widget=forms.PasswordInput, min_length=8,
                                 strip=False)
     password2 = forms.CharField(label='Повтор пароля', widget=forms.PasswordInput, strip=False)
+    # SEC-REG: в закрытом режиме требуется код приглашения, выданный администратором.
+    # Поле скрыто (и не обязательно) только при ALLOW_SELF_REGISTRATION=True (демо).
+    invite_code = forms.CharField(label='Код приглашения', max_length=32, required=False,
+                                  widget=forms.TextInput(attrs={'autocomplete': 'off'}))
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.require_invite = not getattr(settings, 'ALLOW_SELF_REGISTRATION', True)
+        if self.require_invite:
+            self.fields['invite_code'].required = True
+        allowed = getattr(settings, 'REGISTRATION_ALLOWED_EMAIL_DOMAINS', [])
+        if allowed:
+            self.fields['email'].help_text = ('Регистрация только с корпоративных доменов: '
+                                              + ', '.join('@' + d for d in allowed))
 
     def clean_email(self):
         email = self.cleaned_data['email'].lower()
+        # SEC-REG: ограничение по домену e-mail (боевой режим)
+        allowed = getattr(settings, 'REGISTRATION_ALLOWED_EMAIL_DOMAINS', [])
+        if allowed:
+            domain = email.rsplit('@', 1)[-1] if '@' in email else ''
+            if domain not in allowed:
+                raise forms.ValidationError(
+                    'Допустимы только адреса домена(ов): '
+                    + ', '.join('@' + d for d in allowed))
         if User.objects.filter(username=email).exists() or User.objects.filter(email=email).exists():
             raise forms.ValidationError('Пользователь с таким e-mail уже зарегистрирован')
         return email
+
+    def clean_invite_code(self):
+        # SEC-REG: проверка кода приглашения (регистрация закрыта для посторонних)
+        code = (self.cleaned_data.get('invite_code') or '').strip().upper()
+        if not code:
+            return ''
+        user = User.objects.filter(role=User.STUDENT, invite_code=code).first()
+        if user is None:
+            raise forms.ValidationError('Неверный код приглашения. Получите его у администратора.')
+        self.invite_user = user          # код одноразовый: привязываем к аккаунту
+        return code
 
     def clean_password1(self):
         # SEC-PWD: серверная проверка политики паролей (мин. 8, без тривиальных)
@@ -52,9 +85,18 @@ class StudentRegisterForm(forms.Form):
 
     def save(self):
         cd = self.cleaned_data
-        return User.objects.create_user(username=cd['email'], email=cd['email'],
+        # SEC-REG: при активации кода приглашения переносим ФИО из учётки,
+        # созданной администратором (код одноразовый).
+        preset = getattr(self, 'invite_user', None)
+        full_name = cd['full_name'] or (preset.full_name if preset else '')
+        user = User.objects.create_user(username=cd['email'], email=cd['email'],
                                         password=cd['password1'], role=User.STUDENT,
-                                        full_name=cd['full_name'])
+                                        full_name=full_name)
+        if preset is not None:
+            user.full_name = user.full_name or preset.full_name
+            user.invite_code = ''
+            user.save(update_fields=['invite_code', 'full_name'])
+        return user
 
 
 class DisciplineForm(forms.ModelForm):

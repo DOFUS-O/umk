@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
 from django.http import HttpResponse
@@ -27,6 +28,10 @@ def root(request):
 def register(request):
     if request.user.is_authenticated:
         return redirect('root')
+    # SEC-REG: в закрытом режиме (боевом по умолчанию) саморегистрация недоступна —
+    # аккаунты создаёт администратор и выдаёт коды приглашений.
+    if not getattr(settings, 'ALLOW_SELF_REGISTRATION', True):
+        return render(request, 'auth/register_closed.html', status=403)
     form = StudentRegisterForm(request.POST or None)
     if request.method == 'POST' and form.is_valid():
         user = form.save()
