@@ -14,6 +14,7 @@ from ..forms import (DisciplineForm, VersionForm, NormEntryForm, CalculatorForm,
 from ..models import (Discipline, UMKVersion, NormEntry, RPD, Material, Question, Assessment,
                       AssessmentQuestion, FOSItem, Competency, Attempt, AttemptAnswer, Enrollment)
 from ..services import grading, norms, imports, exports
+from ..security import sanitize_text, MAX_SHORT_LEN
 
 TABS = [('umk', 'УМК и РПД'), ('materials', 'Материалы'), ('assessments', 'Тесты и практики'),
         ('fos', 'ФОС'), ('students', 'Студенты'), ('journal', 'Журнал и статистика')]
@@ -539,7 +540,8 @@ def review_attempt(request, attempt_id):
                 if not (0 <= val <= aa.question.points):
                     raise ValueError
                 aa.manual_score = val
-                aa.comment = request.POST.get(f'comment_{aa.id}', '')
+                # SEC-XSS/SEC-SIZE: комментарий преподавателя — plain text с лимитом
+                aa.comment = sanitize_text(request.POST.get(f'comment_{aa.id}', ''), MAX_SHORT_LEN)
                 aa.save()
             except ValueError:
                 ok = False

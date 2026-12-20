@@ -53,9 +53,22 @@ DATABASES = {
 }
 
 AUTH_USER_MODEL = 'core.User'
+
+# SEC-PWD: политика паролей — минимум 8 символов + тривиальные пароли (common-passwords)
 AUTH_PASSWORD_VALIDATORS = [
-    {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator', 'OPTIONS': {'min_length': 6}},
+    {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
+     'OPTIONS': {'min_length': 8}},
+    {'NAME': 'core.validators.CommonPasswordValidator'},
 ]
+
+# SEC-PWD: PBKDF2 фиксируем явно (дефолт Django, но требования AUTH-1/NFR-2)
+PASSWORD_HASHERS = [
+    'django.contrib.auth.hashers.PBKDF2PasswordHasher',
+    'django.contrib.auth.hashers.PBKDF2SHA1PasswordHasher',
+]
+
+# SEC-LIMIT: rate limiting (django-ratelimit) — защита от брутфорса на login/register/join
+RATELIMIT_ENABLE = True
 
 LANGUAGE_CODE = 'ru'
 TIME_ZONE = 'Europe/Moscow'

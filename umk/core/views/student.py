@@ -5,12 +5,20 @@ import json
 from django.contrib import messages
 from django.http import JsonResponse, Http404
 from django.shortcuts import get_object_or_404, render, redirect
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
+from django_ratelimit.decorators import ratelimit
 
 from ..decorators import student_required
 from ..models import Discipline, Enrollment, Assessment, Attempt, Question, QT_LABELS
+from ..security import answer_within_limits, sanitize_text, MAX_TEXT_LEN, MAX_SHORT_LEN
 from ..services import grading
 from ..services.exports import correct_text
+
+
+def _ratelimited(request):
+    from django.http import HttpResponse
+    return HttpResponse('Слишком много попыток. Повторите через минуту.', status=429)
 
 
 def _enrolled_disc(request, pk):
@@ -45,6 +53,8 @@ def home(request):
 
 
 @student_required
+@never_cache
+@ratelimit(key='user', rate='10/m', method=['POST'], block=True, on_limit=_ratelimited)
 @require_POST
 def join(request):
     code = (request.POST.get('code') or '').strip().upper()
@@ -146,6 +156,9 @@ def save(request, attempt_id):
     attempt = get_object_or_404(Attempt, pk=attempt_id, student=request.user)
     if attempt.status != Attempt.IN_PROGRESS:
         return JsonResponse({'ok': False, 'finished': True})
+    # SEC-SIZE: ограничение размера тела POST (защита от DoS огромными автосохранениями)
+    if request.content_length and request.content_length > 64 * 1024:
+        return JsonResponse({'ok': False, 'error': 'payload too large'}, status=413)
     try:
         payload = json.loads(request.body.decode('utf-8'))
         qid = int(payload.get('qid'))
@@ -153,12 +166,28 @@ def save(request, attempt_id):
         return JsonResponse({'ok': False, 'error': 'bad request'}, status=400)
     if qid not in [e['qid'] for e in attempt.paper]:
         return JsonResponse({'ok': False, 'error': 'unknown question'}, status=400)
+    answer = payload.get('answer')
+    # SEC-SIZE / SEC-XSS: размер ответа + очистка строк от HTML
+    if not answer_within_limits(answer):
+        return JsonResponse({'ok': False, 'error': 'answer too large'}, status=413)
+    answer = _sanitize_answer(answer)
     q = Question.objects.get(pk=qid)
-    grading.save_answer(attempt, q, payload.get('answer'))
+    grading.save_answer(attempt, q, answer)
     if attempt.is_expired():
         grading.finalize(attempt)
         return JsonResponse({'ok': True, 'finished': True})
     return JsonResponse({'ok': True, 'finished': False, 'seconds_left': attempt.seconds_left()})
+
+
+def _sanitize_answer(answer):
+    """SEC-XSS/SEC-SIZE: очистка строковых значений ответа студента."""
+    if isinstance(answer, str):
+        return sanitize_text(answer, MAX_TEXT_LEN)
+    if isinstance(answer, list):
+        return [_sanitize_answer(x) for x in answer[:200]]
+    if isinstance(answer, dict):
+        return {str(k)[:200]: _sanitize_answer(v) for k, v in list(answer.items())[:200]}
+    return answer
 
 
 @student_required

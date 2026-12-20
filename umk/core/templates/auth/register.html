@@ -4,10 +4,36 @@
 {% block content %}
 <div class="card" style="max-width:480px;margin:40px auto;">
   <h1>Регистрация студента</h1>
+  <p class="muted">Пароль: минимум 8 символов, не тривиальный (нельзя «123456», «password» и т.п.).</p>
   <form method="post">{% csrf_token %}
     {% include 'partials/form.html' with form=form %}
     <button class="btn" type="submit">Зарегистрироваться</button>
   </form>
   <p class="muted" style="margin-top:14px;">Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a></p>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// SEC-PWD: клиентская валидация политики паролей (серверная — основная)
+(function () {
+  const COMMON = ['123456','12345678','password','qwerty','111111','000000','abc123',
+                  'admin','letmein','пароль','студент','123123','654321'];
+  const p1 = document.getElementById('id_password1');
+  if (!p1) return;
+  p1.addEventListener('input', function () {
+    const v = p1.value, errs = [];
+    if (v.length && v.length < 8) errs.push('минимум 8 символов');
+    if (v && COMMON.indexOf(v.toLowerCase()) >= 0) errs.push('слишком простой пароль');
+    let hint = document.getElementById('pwd-hint');
+    if (!hint) {
+      hint = document.createElement('p');
+      hint.id = 'pwd-hint';
+      p1.closest('p, .field, div').after(hint);
+    }
+    hint.className = errs.length ? 'msg error' : 'muted';
+    hint.textContent = errs.length ? ('⚠ ' + errs.join('; ')) : (v ? '✓ пароль подходит' : '');
+  });
+})();
+</script>
 {% endblock %}

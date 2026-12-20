@@ -5,8 +5,18 @@ from django.contrib.auth.forms import AuthenticationForm
 
 from .models import (User, Discipline, UMKVersion, NormEntry, RPD, Material, Question,
                      Assessment, FOSItem, Competency, QUESTION_TYPES, PROGRAM_TYPES)
+from .security import (MAX_TEXT_LEN, MAX_SHORT_LEN, validate_password_strength,
+                       validate_upload, sanitize_text)
 
 ALLOWED_EXT = {'pdf', 'doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx', 'txt', 'md', 'zip', 'png', 'jpg', 'jpeg'}
+
+
+def _file_error(f, allowed_ext, max_mb):
+    """SEC-FILE: валидация загрузки — расширение + размер + magic bytes."""
+    f.seek(0)
+    head = f.read(8192)
+    f.seek(0)
+    return validate_upload(f.name, f.size, head, allowed_ext, max_mb)
 
 
 class LoginForm(AuthenticationForm):
@@ -16,14 +26,23 @@ class LoginForm(AuthenticationForm):
 class StudentRegisterForm(forms.Form):
     full_name = forms.CharField(label='ФИО', max_length=200)
     email = forms.EmailField(label='E-mail (логин)')
-    password1 = forms.CharField(label='Пароль', widget=forms.PasswordInput, min_length=6)
-    password2 = forms.CharField(label='Повтор пароля', widget=forms.PasswordInput)
+    password1 = forms.CharField(label='Пароль', widget=forms.PasswordInput, min_length=8,
+                                strip=False)
+    password2 = forms.CharField(label='Повтор пароля', widget=forms.PasswordInput, strip=False)
 
     def clean_email(self):
         email = self.cleaned_data['email'].lower()
         if User.objects.filter(username=email).exists() or User.objects.filter(email=email).exists():
             raise forms.ValidationError('Пользователь с таким e-mail уже зарегистрирован')
         return email
+
+    def clean_password1(self):
+        # SEC-PWD: серверная проверка политики паролей (мин. 8, без тривиальных)
+        pwd = self.cleaned_data.get('password1', '')
+        errors = validate_password_strength(pwd)
+        if errors:
+            raise forms.ValidationError(errors[0])
+        return pwd
 
     def clean(self):
         cd = super().clean()
@@ -120,11 +139,9 @@ class RPDForm(HoursCleanMixin, forms.ModelForm):
     def clean_file(self):
         f = self.cleaned_data.get('file')
         if f and hasattr(f, 'name'):
-            ext = f.name.rsplit('.', 1)[-1].lower()
-            if ext not in {'pdf', 'doc', 'docx'}:
-                raise forms.ValidationError('РПД: только PDF, DOC, DOCX')
-            if f.size > settings.MAX_UPLOAD_MB * 1024 * 1024:
-                raise forms.ValidationError(f'Файл больше {settings.MAX_UPLOAD_MB} МБ')
+            err = _file_error(f, {'pdf', 'doc', 'docx'}, settings.MAX_UPLOAD_MB)
+            if err:
+                raise forms.ValidationError(err if 'формат' not in err else 'РПД: только PDF, DOC, DOCX')
         return f
 
     def save(self, commit=True):
@@ -149,11 +166,10 @@ class MaterialForm(forms.ModelForm):
     def clean_file(self):
         f = self.cleaned_data.get('file')
         if f and hasattr(f, 'name') and hasattr(f, 'size'):
-            ext = f.name.rsplit('.', 1)[-1].lower()
-            if ext not in ALLOWED_EXT:
-                raise forms.ValidationError('Недопустимый формат. Разрешено: ' + ', '.join(sorted(ALLOWED_EXT)))
-            if f.size > settings.MAX_UPLOAD_MB * 1024 * 1024:
-                raise forms.ValidationError(f'Файл больше {settings.MAX_UPLOAD_MB} МБ')
+            # SEC-FILE: расширение + размер + magic bytes (обход переименованием .exe → .pdf)
+            err = _file_error(f, ALLOWED_EXT, settings.MAX_UPLOAD_MB)
+            if err:
+                raise forms.ValidationError(err)
         return f
 
 
@@ -171,6 +187,27 @@ class FOSItemForm(forms.ModelForm):
     class Meta:
         model = FOSItem
         fields = ['kind', 'text', 'reference_answer', 'criteria', 'competencies']
+        widgets = {
+            # SEC-XSS / SEC-SIZE: plain text, лимиты длин
+            'text': forms.Textarea(attrs={'maxlength': MAX_TEXT_LEN}),
+            'reference_answer': forms.Textarea(attrs={'maxlength': MAX_TEXT_LEN}),
+            'criteria': forms.Textarea(attrs={'maxlength': MAX_SHORT_LEN}),
+        }
+
+    def _clean_plain(self, field, max_len=MAX_TEXT_LEN):
+        value = self.cleaned_data.get(field)
+        if value:
+            self.cleaned_data[field] = sanitize_text(value, max_len)
+        return value
+
+    def clean_text(self):
+        return self._clean_plain('text')
+
+    def clean_reference_answer(self):
+        return self._clean_plain('reference_answer')
+
+    def clean_criteria(self):
+        return self._clean_plain('criteria', MAX_SHORT_LEN)
 
 
 class CompetencyForm(forms.ModelForm):
@@ -193,10 +230,12 @@ class ImportForm(forms.Form):
 class QuestionForm(forms.Form):
     """Универсальная форма вопроса: поля по типам показываются динамически (JS)."""
     qtype = forms.ChoiceField(label='Тип вопроса', choices=QUESTION_TYPES)
-    text = forms.CharField(label='Текст вопроса', widget=forms.Textarea(attrs={'rows': 3}))
+    text = forms.CharField(label='Текст вопроса', max_length=MAX_TEXT_LEN,
+                           widget=forms.Textarea(attrs={'rows': 3, 'maxlength': MAX_TEXT_LEN}))
     points = forms.FloatField(label='Баллы', initial=1, min_value=0.1)
     competency = forms.ModelChoiceField(label='Компетенция', queryset=Competency.objects.all(), required=False)
-    explanation = forms.CharField(label='Пояснение', required=False, widget=forms.Textarea(attrs={'rows': 2}))
+    explanation = forms.CharField(label='Пояснение', required=False, max_length=MAX_SHORT_LEN,
+                                  widget=forms.Textarea(attrs={'rows': 2, 'maxlength': MAX_SHORT_LEN}))
     essay_mode = forms.ChoiceField(label='Проверка эссе', required=False,
                                    choices=[('manual', 'Ручная преподавателем'), ('auto', 'Авто по ключевым словам')])
     options_text = forms.CharField(label='Варианты (по одному в строке)', required=False,
@@ -321,11 +360,13 @@ class QuestionForm(forms.Form):
         q = self.instance or Question(version=version)
         q.version = version
         q.qtype = cd['qtype']
-        q.text = cd['text']
+        # SEC-XSS / SEC-SIZE: plain text без HTML, ограничение длины
+        q.text = sanitize_text(cd['text'], MAX_TEXT_LEN)
         q.points = cd['points']
         q.competency = cd.get('competency')
-        q.data = cd['data']
+        q.data = {k: (sanitize_text(v, MAX_TEXT_LEN) if isinstance(v, str) else v)
+                  for k, v in (cd['data'] or {}).items()}
         q.essay_mode = cd.get('essay_mode') or 'manual'
-        q.explanation = cd.get('explanation') or ''
+        q.explanation = sanitize_text(cd.get('explanation') or '', MAX_SHORT_LEN)
         q.save()
         return q
