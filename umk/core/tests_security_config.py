@@ -2,6 +2,7 @@
 """SEC-CFG / SEC-NET / SEC-REG: конфигурация из ENV, localhost-привязка,
 закрытая регистрация с кодами приглашений."""
 import os
+import types
 
 from django.test import TestCase, override_settings, modify_settings
 from django.urls import reverse
@@ -115,29 +116,22 @@ class ProductionGuardTests(TestCase):
         for k in keys:
             os.environ.pop(k, None)
         os.environ.update(environ)
-        import sys, threading
-        print('[TID] enter tid=%s ident=%s' % (threading.get_ident(), threading.current_thread().ident))
-        def _hook(module):
-            print('[HOOK] after exec: name=%r DEBUG=%r IS_PROD=%r UMK_ENV=%r tid=%s' % (
-                module.__name__, getattr(module,'DEBUG',None), getattr(module,'IS_PROD',None),
-                os.environ.get('UMK_ENV'), threading.get_ident()))
-        import atexit
+        # ВАЖНО: importlib.reload возвращает ТОТ ЖЕ объект модуля (sys.modules
+        # перезаписывается in-place). Если вернуть ссылку на модуль, то cleanup
+        # в finally (reload с восстановленным окружением демо-режима) изменит
+        # атрибуты уже «возвращённого» снимка — assertions увидят DEBUG=True.
+        # Поэтому после боевого reload снимаем плоский словарь атрибутов.
         try:
             import config.settings as s
-            import importlib.machinery as _m_mach
-            _loader = s.__loader__
-            _orig_exec = _loader.exec_module
-            def _patched(mod):
-                _orig_exec(mod)
-                _hook(mod)
-            _loader.exec_module = _patched
-            _rc = importlib.reload(s)
-            _loader.exec_module = _orig_exec
-            print('[TEST-DBG0] rc.id=%r s.id=%r rc.DEBUG=%r' % (id(_rc), id(s), _rc.DEBUG))
-            print('[TEST-DBG] after prod reload: IS_PROD=%r DEBUG=%r UMK_ENV=%r id=%r' % (
-                getattr(s, 'IS_PROD', None), getattr(s, 'DEBUG', None),
-                os.environ.get('UMK_ENV'), id(s)))
-            return s
+            importlib.reload(s)
+            keys_to_snapshot = [
+                'DEBUG', 'IS_PROD', 'ALLOWED_HOSTS', 'CSRF_TRUSTED_ORIGINS',
+                'SECURE_SSL_REDIRECT', 'SECURE_HSTS_SECONDS',
+                'SESSION_COOKIE_SECURE', 'CSRF_COOKIE_SECURE',
+                'ALLOW_SELF_REGISTRATION', 'SECURE_PROXY_SSL_HEADER',
+            ]
+            snapshot = {k: getattr(s, k) for k in keys_to_snapshot}
+            return types.SimpleNamespace(**snapshot)
         finally:
             for k in keys:
                 os.environ.pop(k, None)
@@ -157,13 +151,8 @@ class ProductionGuardTests(TestCase):
             'CSRF_TRUSTED_ORIGINS': 'https://umk.company.local',
             'TRUST_PROXY': 'True',
         })
-        print('[TEST-DBG2] s.id=%r DEBUG=%r IS_PROD=%r modfile=%r' % (id(s), s.DEBUG, getattr(s,'IS_PROD',None), s.__file__))
-        import sys as _sys
-        _m = _sys.modules.get('config.settings')
-        print('[TEST-DBG2] sys.modules id=%r DEBUG=%r' % (id(_m), getattr(_m,'DEBUG',None)))
-        print('[TEST-DBG4] id=%r DEBUG=%r IS_PROD=%r UMK_ENV=%r' % (id(s), s.DEBUG, getattr(s,'IS_PROD',None), os.environ.get('UMK_ENV')))
+        self.assertTrue(s.IS_PROD)
         self.assertFalse(s.DEBUG)
-        print('[TEST-DBG5] after assertFalse: DEBUG=%r IS_PROD=%r' % (s.DEBUG, s.IS_PROD))
         self.assertEqual(s.ALLOWED_HOSTS, ['umk.company.local'])
         self.assertEqual(s.CSRF_TRUSTED_ORIGINS, ['https://umk.company.local'])
         self.assertTrue(s.SECURE_SSL_REDIRECT)
