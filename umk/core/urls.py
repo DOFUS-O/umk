@@ -7,15 +7,15 @@ from . import views as v
 from .forms import LoginForm
 
 
-def _ratelimited(request):
+def _ratelimited(request, exception=None):
     from django.http import HttpResponse
     return HttpResponse(
         'Слишком много попыток входа. Повторите через минуту (защита от подбора).', status=429)
 
 
 # SEC-LIMIT: защита /login/ от брутфорса — не более 5 POST-попыток в минуту на IP
-login_view = ratelimit(key='ip', rate='5/m', method=['POST'], block=True,
-                       on_limit=_ratelimited)(
+login_view = ratelimit(key='ip', rate='5/m', method=['POST'], block=True)(
+    
     auth_views.LoginView.as_view(template_name='auth/login.html',
                                  authentication_form=LoginForm,
                                  redirect_authenticated_user=True))
