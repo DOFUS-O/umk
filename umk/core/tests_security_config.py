@@ -2,6 +2,7 @@
 """SEC-CFG / SEC-NET / SEC-REG: конфигурация из ENV, localhost-привязка,
 закрытая регистрация с кодами приглашений."""
 import os
+import types
 
 from django.test import TestCase, override_settings, modify_settings
 from django.urls import reverse
@@ -115,10 +116,22 @@ class ProductionGuardTests(TestCase):
         for k in keys:
             os.environ.pop(k, None)
         os.environ.update(environ)
+        # ВАЖНО: importlib.reload возвращает ТОТ ЖЕ объект модуля (sys.modules
+        # перезаписывается in-place). Если вернуть ссылку на модуль, то cleanup
+        # в finally (reload с восстановленным окружением демо-режима) изменит
+        # атрибуты уже «возвращённого» снимка — assertions увидят DEBUG=True.
+        # Поэтому после боевого reload снимаем плоский словарь атрибутов.
         try:
             import config.settings as s
             importlib.reload(s)
-            return s
+            keys_to_snapshot = [
+                'DEBUG', 'IS_PROD', 'ALLOWED_HOSTS', 'CSRF_TRUSTED_ORIGINS',
+                'SECURE_SSL_REDIRECT', 'SECURE_HSTS_SECONDS',
+                'SESSION_COOKIE_SECURE', 'CSRF_COOKIE_SECURE',
+                'ALLOW_SELF_REGISTRATION', 'SECURE_PROXY_SSL_HEADER',
+            ]
+            snapshot = {k: getattr(s, k) for k in keys_to_snapshot}
+            return types.SimpleNamespace(**snapshot)
         finally:
             for k in keys:
                 os.environ.pop(k, None)
@@ -138,6 +151,7 @@ class ProductionGuardTests(TestCase):
             'CSRF_TRUSTED_ORIGINS': 'https://umk.company.local',
             'TRUST_PROXY': 'True',
         })
+        self.assertTrue(s.IS_PROD)
         self.assertFalse(s.DEBUG)
         self.assertEqual(s.ALLOWED_HOSTS, ['umk.company.local'])
         self.assertEqual(s.CSRF_TRUSTED_ORIGINS, ['https://umk.company.local'])

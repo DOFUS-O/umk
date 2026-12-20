@@ -69,7 +69,7 @@ python -m venv .venv
 .venv/bin/pip install -r requirements.txt requests          # Linux/macOS
 .venv/Scripts/python manage.py migrate                      # Windows
 .venv/Scripts/python manage.py seed_demo
-.venv/Scripts/python manage.py runserver 0.0.0.0:8000 --noreload
+.venv/Scripts/python manage.py runserver 127.0.0.1:8000 --noreload   # сеть: 0.0.0.0:8000
 ```
 
 Приёмка (сервер должен работать в другом окне):
@@ -101,7 +101,7 @@ umk/                      проект (Django 5.2)
   core/assets/fonts/      DejaVu — кириллица в PDF
   core/migrations/        0001_initial.py
   core/management/commands/seed_demo.py
-ТЗ_УМК_MVP.md             техническое задание v1.1 (требования, ACCEPTANCE-сценарий)
+ТЗ_УМК_MVP.md             техническое задание v1.2 (требования, ACCEPTANCE-сценарий)
 docs/                     отчёт о доводке
 ```
 
@@ -136,7 +136,11 @@ docs/                     отчёт о доводке
 
 ## 6. Важно про статус
 
-Это **демо-приёмка** (ТЗ v1.1), а не боевая система: `DEBUG = True`, открытый `SECRET_KEY`,
+Это **демо-приёмка** (ТЗ v1.2), а не боевая система: `DEBUG = True`, открытый `SECRET_KEY`,
 SQLite, авторегистрация без подтверждения почты, эссе в режиме `auto` проверяется по ключевым
-словам. Перед установкой на сервер вуза — раздел 10 ТЗ и `umk/README.md` (PostgreSQL,
-`DEBUG=False`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `collectstatic`, раздача `media`, бэкапы).
+словам. Сервер по умолчанию слушает только `127.0.0.1` (доступ из сети — явно: `--host` /
+`UMK_HOST`). Перед установкой на сервер вуза — раздел 10 ТЗ и `umk/README.md`: боевой режим
+включается переменной `UMK_ENV=production` (она имеет приоритет над `DEBUG=True` из окружения;
+без `SECRET_KEY` и `ALLOWED_HOSTS` запуск отказывает) плюс PostgreSQL, `collectstatic`,
+раздача `media`, бэкапы. Юнит-тесты безопасности: `cd umk && python manage.py test
+core.tests_security_config core.tests_integrity core.tests_indexes` (29 проверок).

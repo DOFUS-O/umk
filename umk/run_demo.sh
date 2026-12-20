@@ -13,4 +13,6 @@ if [ ! -f core/assets/fonts/DejaVuSans.ttf ]; then
 fi
 .venv/bin/python manage.py migrate --no-input
 .venv/bin/python manage.py seed_demo
-exec .venv/bin/python manage.py runserver 0.0.0.0:8000 --noreload
+# Привязка по умолчанию — только localhost (безопасно).
+# Для доступа из локальной сети: UMK_HOST=0.0.0.0 bash run_demo.sh
+exec .venv/bin/python manage.py runserver "${UMK_HOST:-127.0.0.1}:8000" --noreload
