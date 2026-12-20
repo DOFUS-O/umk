@@ -374,6 +374,7 @@ class Assessment(models.Model):
     is_open = models.BooleanField('Открыт для студентов', default=True)
     questions = models.ManyToManyField(Question, through='AssessmentQuestion', related_name='assessments')
     created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField('Изменена', auto_now=True)  # оптимистичная блокировка (INT-2)
 
     class Meta:
         verbose_name = 'Оценочный материал'

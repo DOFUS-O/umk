@@ -16,7 +16,7 @@ from ..services import grading
 from ..services.exports import correct_text
 
 
-def _ratelimited(request):
+def _ratelimited(request, exception=None):
     from django.http import HttpResponse
     return HttpResponse('Слишком много попыток. Повторите через минуту.', status=429)
 
@@ -55,7 +55,7 @@ def home(request):
 
 @student_required
 @never_cache
-@ratelimit(key='user', rate='10/m', method=['POST'], block=True, on_limit=_ratelimited)
+@ratelimit(key='user', rate='10/m', method=['POST'], block=True)
 @require_POST
 def join(request):
     code = (request.POST.get('code') or '').strip().upper()

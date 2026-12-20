@@ -9,7 +9,7 @@ from django_ratelimit.decorators import ratelimit
 from ..forms import StudentRegisterForm
 
 
-def _ratelimited(request):
+def _ratelimited(request, exception=None):
     return HttpResponse(
         'Слишком много попыток. Повторите через минуту (защита от подбора).', status=429)
 
@@ -23,7 +23,7 @@ def root(request):
 
 
 @never_cache
-@ratelimit(key='ip', rate='5/m', method=['POST'], block=True, on_limit=_ratelimited)
+@ratelimit(key='ip', rate='5/m', method=['POST'], block=True)
 def register(request):
     if request.user.is_authenticated:
         return redirect('root')
