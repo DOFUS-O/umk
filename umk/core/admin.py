@@ -18,8 +18,8 @@ class CustomUserAdmin(UserAdmin):
 
 @admin.register(NormEntry)
 class NormEntryAdmin(admin.ModelAdmin):
-    list_display = ['name', 'program_type', 'total_hours', 'is_preset']
-    list_filter = ['program_type', 'is_preset']
+    list_display = ['name', 'program_type', 'total_hours', 'is_preset', 'is_archived']
+    list_filter = ['program_type', 'is_preset', 'is_archived']
 
 
 @admin.register(Discipline)

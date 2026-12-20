@@ -18,6 +18,9 @@
       <td class="muted">{{ n.basis|default:'—'|truncatechars:60 }}</td>
       <td class="row">
         <a class="btn small secondary" href="{% url 't_norm_edit' pk=n.pk %}">Изм.</a>
+        <form method="post" action="{% url 't_norm_archive' pk=n.pk %}" class="inline" data-confirm="Архивировать запись? Её можно будет вернуть обратно.">{% csrf_token %}
+          <button class="btn small secondary" type="submit">В архив</button>
+        </form>
         <form method="post" action="{% url 't_norm_delete' pk=n.pk %}" class="inline" data-confirm="Удалить запись справочника?">{% csrf_token %}
           <button class="btn small danger" type="submit">×</button>
         </form>
@@ -25,4 +28,27 @@
     </tr>
   {% endfor %}
 </table></div>
+
+{% if archived %}
+<h2 style="margin-top:24px">Архив записей <span class="badge gray">{{ archived|length }}</span></h2>
+<p class="muted">Архивные записи не отображаются в основном списке и при выборе нормы в РПД, но сохраняются — их можно вернуть обратно или удалить безвозвратно.</p>
+<div class="table-wrap"><table>
+  <tr><th>Дисциплина</th><th>Область</th><th>Вид программы</th><th>Всего, ч</th><th></th></tr>
+  {% for n in archived %}
+    <tr class="muted">
+      <td>{{ n.name }} <span class="badge gray">архив</span></td>
+      <td>{{ n.area|default:'—' }}</td><td>{{ n.get_program_type_display }}</td>
+      <td><b>{{ n.total_hours }}</b></td>
+      <td class="row">
+        <form method="post" action="{% url 't_norm_unarchive' pk=n.pk %}" class="inline">{% csrf_token %}
+          <button class="btn small" type="submit">Вернуть</button>
+        </form>
+        <form method="post" action="{% url 't_norm_delete' pk=n.pk %}" class="inline" data-confirm="Удалить архивную запись безвозвратно?">{% csrf_token %}
+          <button class="btn small danger" type="submit">×</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+</table></div>
+{% endif %}
 {% endblock %}
