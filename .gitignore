@@ -8,3 +8,9 @@ __pycache__/
 *.swp
 *.swo
 *.log
+db.sqlite3
+*.sqlite3
+media/
+uploads/
+analysis/
+.DS_Store

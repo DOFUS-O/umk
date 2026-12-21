@@ -7,10 +7,14 @@ from . import views as v
 from .forms import LoginForm
 
 
-def _ratelimited(request, exception=None):
-    from django.http import HttpResponse
+# Обработчик 403 для заблокированных django-ratelimit запросов -> 429 Too Many Requests.
+# Подключается через handler403 в config/urls.py (block=True поднимает Ratelimited -> 403).
+def ratelimited_handler(request, exception=None):
+    from django.http import JsonResponse, HttpResponse
+    if request.path.startswith('/api/'):
+        return JsonResponse({'error': 'rate_limited'}, status=429)
     return HttpResponse(
-        'Слишком много попыток входа. Повторите через минуту (защита от подбора).', status=429)
+        'Слишком много попыток. Повторите через минуту (защита от подбора).', status=429)
 
 
 # SEC-LIMIT: защита /login/ от брутфорса — не более 5 POST-попыток в минуту на IP

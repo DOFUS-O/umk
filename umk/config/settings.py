@@ -176,6 +176,21 @@ PASSWORD_HASHERS = [
 # SEC-LIMIT: rate limiting (django-ratelimit) — защита от брутфорса на login/register/join
 RATELIMIT_ENABLE = True
 
+# Счётчики django-ratelimit храним в кэше (LocMem по умолчанию; боевой режим —
+# Redis через CACHE_URL, чтобы лимиты работали корректно на нескольких воркерах).
+_CACHE_URL = env('CACHE_URL')
+if _CACHE_URL:
+    CACHES = {'default': {'BACKEND': 'django_redis.cache.RedisCache',
+                          'LOCATION': _CACHE_URL,
+                          'OPTIONS': {'CLIENT_CLASS': 'django_redis.client.DefaultClient'}}}
+else:
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+            'LOCATION': 'umk-default',
+        }
+    }
+
 LANGUAGE_CODE = 'ru'
 TIME_ZONE = 'Europe/Moscow'
 USE_I18N = True
