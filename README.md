@@ -4,6 +4,18 @@ Django-приложение: дисциплины, версии УМК, комп
 ФОС с матрицей, справочник норм времени и калькулятор, журнал с экспортом XLSX/CSV,
 кабинет студента и приёмочный смоук-тест из 34 проверок.
 
+## Документация
+
+Полная документация проекта — в каталоге [`docs/`](docs/):
+
+| Документ | Что содержит |
+|---|---|
+| [`docs/README.md`](docs/README.md) | Оглавление и правила ведения документации |
+| [`docs/01-analiz-repozitoriya.md`](docs/01-analiz-repozitoriya.md) | Анализ файлов и архитектуры, модель данных, безопасность, соответствие ТЗ |
+| [`docs/02-drevo-trebovaniy.md`](docs/02-drevo-trebovaniy.md) | Дерево требований, функциональные и нефункциональные требования, матрица трассировки |
+| [`docs/03-polzovatelskaya-dokumentaciya.md`](docs/03-polzovatelskaya-dokumentaciya.md) | Руководство преподавателя, студента и администратора |
+| [`docs/04-scenarii-ispolzovaniya.md`](docs/04-scenarii-ispolzovaniya.md) | Сценарии использования UC-01…UC-18 и сквозной демонстрационный сценарий |
+
 ---
 
 ## 1. Запуск за вас — один клик
@@ -88,21 +100,21 @@ start.bat                 запуск под Windows (один клик)
 smoke_test.bat            34 приёмочные проверки
 reset_and_start.bat       сброс демо-данных + запуск
 run_demo.sh               запуск под Linux/macOS
-installer.py              установщик, который вызывает .bat-файлы
+installer.py              установщик (его вызывают .bat-файлы, но можно запускать и напрямую)
 umk/                      проект (Django 5.2)
   manage.py, requirements.txt, smoke_test.py, README.md, run_demo.sh
   config/                 settings, urls, wsgi
-  core/models.py          21 модель
+  core/models.py          14 моделей
   core/forms.py           формы
   core/views/             auth / teacher / student / files
   core/services/          grading, norms, imports, exports (DOCX/PDF/XLSX/CSV)
-  core/templates/         33 шаблона (teacher / student / auth / partials)
+  core/templates/         35 шаблонов (24 teacher / 5 student / 3 auth / 2 partials / base)
   core/static/core/       app.css, app.js
   core/assets/fonts/      DejaVu — кириллица в PDF
   core/migrations/        0001_initial.py
   core/management/commands/seed_demo.py
 ТЗ_УМК_MVP.md             техническое задание v1.2 (требования, ACCEPTANCE-сценарий)
-docs/                     отчёт о доводке
+docs/                     документация проекта (анализ, требования, руководство, сценарии)
 ```
 
 `db.sqlite3`, `.venv`, `media/` в архив не вошли — они создаются при первом запуске.

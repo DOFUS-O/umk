@@ -1,6 +1,6 @@
 # УМК MVP — учебно-методический комплекс дисциплин
 
-Django-приложение по ТЗ версии 1.1 (34 проверки приёмочного смоук-теста, все проходят).
+Django-приложение по ТЗ версии 1.2 (34 проверки приёмочного смоук-теста, все проходят).
 
 ## Быстрый старт
 
@@ -30,7 +30,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt requests
 | Студент | `student2` | `student123` |
 
 Дисциплины: «Программирование на Python», «Базы данных и SQL», «Высшая математика».
-Коды приглашения — 8 hex-символов, генерируются при сидинге, печатаются в выводе
+Коды приглашения — 8 символов из алфавита A–Z/2–9 без похожих (`0/O`, `1/I`), генерируются при сидинге, печатаются в выводе
 `seed_demo` и видны преподавателю во вкладке «Студенты» (кнопка перегенерации — `AUTH-4`).
 
 ## Приёмочный смоук-тест
@@ -58,7 +58,7 @@ umk/
 │   │                      часов, нормы 16/250 ч), imports (Excel/CSV), exports (ФОС
 │   │                      DOCX/PDF, журнал XLSX/CSV, статистика)
 │   ├── views/             auth, teacher, student, files (защищённая выдача)
-│   ├── templates/         base, partials, auth/, teacher/ (24), student/ (5)
+│   ├── templates/         35 шт.: teacher/ (24), student/ (5), auth/ (3), partials (2), base
 │   ├── assets/fonts/      DejaVuSans(+Bold) — кириллица в PDF
 │   └── management/commands/seed_demo.py
 └── smoke_test.py
@@ -79,3 +79,4 @@ umk/
    уже включены под reverse proxy — добавить HTTPS и `CSRF_TRUSTED_ORIGINS` по домену.
 6. Кириллические PDF: DejaVu уже лежит в `core/assets/fonts/` (иначе `exports.py`
    молча откатывается на Helvetica и теряет кириллицу).
+� Helvetica и теряет кириллицу).
