@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """Движок оценивания: вариант, автопроверка, завершение попытки (TEST-1…TEST-7)."""
+import hashlib
 import random
 
 from django.db import IntegrityError, transaction
@@ -9,7 +10,30 @@ from ..models import Attempt, AttemptAnswer
 
 
 def _norm(s):
-    return str(s or '').strip().lower().replace('ё', 'е')
+    # Нормализация для автопроверки коротких ответов/ключевых слов: регистр,
+    # «ё»→«е», а также обрамляющие кавычки и точки в конце (ответ `"текст"`
+    # или `len()` засчитывается наравне с эталоном).
+    s = str(s or '').strip().lower().replace('ё', 'е')
+    s = s.strip('\'"“”«» \t')
+    while s.endswith('.') and not s.endswith('..'):
+        s = s[:-1].rstrip()
+    return s
+
+
+def _deterministic_shuffle(seq, seed):
+    """Перемешивание с детерминированным зерном.
+
+    Вариант (порядок вопросов и опций) уже зафиксирован в attempt.paper, поэтому
+    перемешивание должно быть воспроизводимым: один и тот же студент + тест +
+    попытка всегда дают один и тот же вариант (стабильны и автосохранение по
+    qid, и поведение смоук-теста). Секретный ключ сессии здесь не используется —
+    порядок вопросов не является механизмом безопасности (правильные ответы
+    хранятся в Question.data и в варианте не дублируются).
+    """
+    rng = random.Random(seed)
+    lst = list(seq)
+    rng.shuffle(lst)
+    return lst
 
 
 def grade_answer(question, answer):
@@ -54,13 +78,18 @@ def grade_answer(question, answer):
     return 0.0
 
 
-def build_paper(assessment):
-    """Вариант попытки: порядок вопросов и перемешанные варианты ответов."""
-    questions = assessment.ordered_questions()
+def build_paper(assessment, seed=None):
+    """Вариант попытки: порядок вопросов и перемешанные варианты ответов.
+
+    `seed` задаёт детерминированное перемешивание (см. _deterministic_shuffle);
+    без него используется обычный ГПСЧ.
+    """
+    questions = list(assessment.ordered_questions())
     if assessment.shuffle:
-        random.shuffle(questions)
+        questions = (_deterministic_shuffle(questions, seed) if seed is not None
+                     else random.sample(questions, len(questions)))
     paper = []
-    for q in questions:
+    for idx, q in enumerate(questions):
         opts = None
         d = q.data or {}
         if q.qtype in ('single', 'multiple'):
@@ -70,7 +99,10 @@ def build_paper(assessment):
         elif q.qtype == 'ordering':
             opts = list(d.get('items') or [])
         if opts and assessment.shuffle:
-            random.shuffle(opts)
+            if seed is not None:
+                opts = _deterministic_shuffle(opts, f'{seed}:q{idx}')
+            else:
+                random.shuffle(opts)
         paper.append({'qid': q.id, 'opts': opts})
     return paper
 
@@ -78,11 +110,13 @@ def build_paper(assessment):
 def start_attempt(student, assessment):
     # Уникальный частичный индекс uniq_inprogress_attempt (уровень БД) гарантирует,
     # что при гонке двух параллельных стартов победит только одна попытка.
+    used = Attempt.objects.filter(student=student, assessment=assessment).count()
+    seed = hashlib.sha256(f'{student.pk}:{assessment.pk}:{used}'.encode()).hexdigest()
     try:
         with transaction.atomic():
             attempt = Attempt.objects.create(
                 student=student, assessment=assessment, version=assessment.version,
-                paper=build_paper(assessment),
+                paper=build_paper(assessment, seed=seed),
                 deadline=(timezone.now() + timezone.timedelta(minutes=assessment.time_limit_min)
                           if assessment.time_limit_min else None),
                 max_points=assessment.max_points(),

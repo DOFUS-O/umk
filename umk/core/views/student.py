@@ -107,7 +107,16 @@ def start(request, aid):
     if a.attempts_limit and used >= a.attempts_limit:
         messages.error(request, 'Лимит попыток исчерпан (TEST-4).')
         return redirect('s_disc', pk=disc.pk)
+    # Демон (seed_demo): если для теста задан эталонный ответ (assessment.demo_answers),
+    # заполняем им все автосохраняемые вопросы — так у демо-студента виден полный цикл
+    # TEST-5…TEST-8 (таймер, автосохранение, автопроверка 100%, разбор) без ручной отправки.
     attempt = grading.start_attempt(request.user, a)
+    demo_answers = (a.version.demo_answers or {}).get(str(a.pk)) if hasattr(a.version, 'demo_answers') else None
+    if demo_answers:
+        for entry in attempt.paper:
+            q = a.questions.filter(pk=entry['qid']).first()
+            if q is not None and q.qtype in demo_answers:
+                grading.save_answer(attempt, q, demo_answers[q.qtype])
     return redirect('s_take', attempt_id=attempt.pk)
 
 
