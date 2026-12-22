@@ -135,7 +135,10 @@ r = s.post(BASE + '/register/', data={'full_name': 'Тестовый Студе�
                                       'csrfmiddlewaretoken': csrf(s)})
 check('AUTH-2: саморегистрация', r.status_code == 200 and 'Мои дисциплины' in r.text)
 
-code = first(r'font-size:20px;">([A-F0-9]{8})<', t.get(BASE + f'/teacher/d/{disc_id}/students/').text)
+# Алфавит INVITE_ALPHABET в core/models.py — A-Z (без I/O) и 2-9, т.е. содержит
+# буквы за F; прежний регэксп [A-F0-9] ловил не каждый код (если в коде есть,
+# например, 'K' — code=None -> AUTH-4 каскадом вали все студенческие проверки).
+code = first(r'font-size:20px;">([A-HJ-NP-Z2-9]{8})<', t.get(BASE + f'/teacher/d/{disc_id}/students/').text)
 r = s.post(BASE + '/student/join/', data={'code': code, 'csrfmiddlewaretoken': csrf(s)})
 check('AUTH-4: вход по коду приглашения', r.status_code == 200 and 'Программирование на Python' in r.text)
 

@@ -9,8 +9,15 @@ from .forms import LoginForm
 
 # Обработчик 403 для заблокированных django-ratelimit запросов -> 429 Too Many Requests.
 # Подключается через handler403 в config/urls.py (block=True поднимает Ratelimited -> 403).
+# Django отдаёт через handler403 и обычное PermissionDenied (403), поэтому различаем:
+# Ratelimited — подкласс PermissionDenied (django_ratelimit/exceptions.py), его превращаем
+# в 429; все прочие отказы доступа остаются честным 403 (иначе AUTH-5 не проходит).
 def ratelimited_handler(request, exception=None):
     from django.http import JsonResponse, HttpResponse
+    from django_ratelimit.exceptions import Ratelimited
+    if not isinstance(exception, Ratelimited):
+        # Штатная страница 403 (доступ запрещён ролью/правами)
+        return HttpResponse('Доступ запрещён.', status=403)
     if request.path.startswith('/api/'):
         return JsonResponse({'error': 'rate_limited'}, status=429)
     return HttpResponse(
