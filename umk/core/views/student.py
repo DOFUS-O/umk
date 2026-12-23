@@ -168,7 +168,12 @@ def save(request, attempt_id):
     if attempt.status != Attempt.IN_PROGRESS:
         return JsonResponse({'ok': False, 'finished': True})
     # SEC-SIZE: ограничение размера тела POST (защита от DoS огромными автосохранениями)
-    if request.content_length and request.content_length > 64 * 1024:
+    content_length = request.META.get('CONTENT_LENGTH')
+    try:
+        content_length = int(content_length) if content_length else 0
+    except (TypeError, ValueError):
+        content_length = 0
+    if content_length and content_length > 64 * 1024:
         return JsonResponse({'ok': False, 'error': 'payload too large'}, status=413)
     try:
         payload = json.loads(request.body.decode('utf-8'))
